@@ -913,10 +913,12 @@ function cabForm(pag) {
   return `<p class="pcab"><span>N4-09 – Continuação – Execução do Projeto – Revisão 05</span><span>Página <b>${pag}</b> de <b>3</b></span></p>`;
 }
 function esquemaSVG(p) {
-  const n = p.enrolamentos.length, W = 760, H = 230, larg = W / n;
-  let o = `<text x="${W / 2}" y="26" text-anchor="middle" font-size="22">${esc(p.magnetico.nucleo)}</text>`;
+  // 1º enrolamento à esquerda do núcleo, os demais à direita, colados nele como no N4-217 (22 unidades entre a bobina e o núcleo)
+  const n = p.enrolamentos.length, H = 230, PASSO = 200, W = Math.max(760, 470 + (n - 2) * PASSO);
+  const xn = n > 1 ? W / 2 - (n - 2) * PASSO / 2 : W / 2; // centro do núcleo
+  let o = `<text x="${xn}" y="26" text-anchor="middle" font-size="22">${esc(p.magnetico.nucleo)}</text>`;
   p.enrolamentos.forEach((w, i) => {
-    const wd = S.wind[i] || {}, cx = larg * i + larg / 2, xb = i === 0 && n > 1 ? cx + 40 : n > 1 ? cx - 40 : cx, lado = i === 0 && n > 1 ? 1 : -1;
+    const wd = S.wind[i] || {}, xb = n === 1 ? W / 2 : i === 0 ? xn - 44 : xn + 44 + (i - 1) * PASSO, lado = i === 0 && n > 1 ? 1 : -1;
     let d = `M${xb} 70`;
     for (let k = 0; k < 4; k++) d += ` a 16 14 0 0 ${lado > 0 ? 1 : 0} 0 28`; // bobina: 4 arcos
     o += `<path d="${d}" fill="none" stroke="#212121" stroke-width="2"/>`;
@@ -926,7 +928,7 @@ function esquemaSVG(p) {
     o += `<circle cx="${xb - lado * 10}" cy="78" r="4" fill="#212121"/>`; // ponto do lado dos terminais, fora das espiras (que abaulam para o núcleo)
     o += `<text x="${xp - lado * 6}" y="118" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(w.nome)}, ${esc(w.N)}T</text><text x="${xp - lado * 6}" y="140" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(fioForm(p.magnetico.fios[i]))}</text>`;
   });
-  if (n > 1) o += `<path d="M${W / n - 6} 70 V182 M${W / n + 6} 70 V182" stroke="#212121" stroke-width="2"/>`;
+  if (n > 1) o += `<path d="M${xn - 6} 70 V182 M${xn + 6} 70 V182" stroke="#212121" stroke-width="2"/>`;
   else o += `<path d="M${W / 2 - 44} 70 V182 M${W / 2 - 34} 70 V182" stroke="#212121" stroke-width="2"/>`;
   return `<svg viewBox="0 0 ${W} ${H}" class="fsvg esq" role="img" aria-label="Diagrama esquemático dos enrolamentos com pinos e polaridade">${o}</svg>`;
 }
