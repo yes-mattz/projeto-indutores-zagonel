@@ -846,7 +846,7 @@ function legendaCorte(p) {
 // ---------- folha de especificação: formulário N4-217 "Datasheet indutores" da Zagonel ----------
 // Campos do formulário que não saem do cálculo são preenchidos no painel ao lado (#painel-f, data-f) e vão para S.folha;
 // a folha só mostra os valores. data-ir liga cada valor da folha ao seu campo no painel.
-const FOLHA_PADRAO = { dataPre: "", prep: "", aprov: "", tolL: 5, fmed: "10k", fitaBobina: true, fitaNucleo: true, fitaCobre: false, corFita: "disp", removerPinos: true, pinosRemover: "", epoxi: false, epoxiNucleo: false, epoxiTopo: false, addPN: true,
+const FOLHA_PADRAO = { dataPre: "", prep: "", aprov: "", tolL: 5, fmed: "10k", fitaBobina: true, fitaNucleo: true, fitaCobre: false, pinoCobre: "", corFita: "disp", removerPinos: true, pinosRemover: "", epoxi: false, epoxiNucleo: false, epoxiTopo: false, addPN: true,
   hipot: [["PRI TO CORE / PRI – núcleo", "AC 1.0kV/5mA/3S"], ["", ""], ["", ""]] };
 const vz = (v) => v === "" || v === null || v === undefined;
 // data guardada como aaaa-mm-dd (valor do calendário); arquivos antigos podem ter dd/mm/aaaa
@@ -885,7 +885,7 @@ function desenhaPainel(p) {
   <fieldset><legend>Enrolamentos</legend>
     ${p.enrolamentos.map((w, i) => `<div class="larga pf-enr"><b>${esc(w.nome)}</b>${sim("fita" + i, "Fita", "")}${sim("tuboI" + i, "Tubo no início", "")}${sim("tuboF" + i, "Tubo no fim", "")}</div>`).join("")}</fieldset>
   <fieldset><legend>Fitas</legend>
-    ${sim("fitaBobina", "Fita na bobina")}${sim("fitaNucleo", "Fita no ferrite")}${sim("fitaCobre", "Fita de cobre no núcleo")}
+    ${sim("fitaBobina", "Fita na bobina")}${sim("fitaNucleo", "Fita no ferrite")}${sim("fitaCobre", "Fita de cobre no núcleo")}<label class="larga">Pino da fita de cobre<input type="text" data-f="pinoCobre" data-ir="pinoCobre" value="${esc(F.pinoCobre)}" placeholder="vazio = sem ligação"></label>
     ${lista("corFita", "Cor da fita", [["amarelo", "Amarelo"], ["azul", "Azul"], ["disp", "Disponível"]])}</fieldset>
   <fieldset><legend>Descrições importantes</legend>
     ${sim("removerPinos", "Remover pinos não usados")}<label class="larga">Pinos a remover<input type="text" data-f="pinosRemover" data-ir="pinosRemover" value="${esc(F.pinosRemover)}" placeholder="ex.: 1,2,3"></label>
@@ -914,7 +914,8 @@ function cabForm(pag) {
 }
 function esquemaSVG(p) {
   // 1º enrolamento à esquerda do núcleo, os demais à direita, colados nele como no N4-217 (22 unidades entre a bobina e o núcleo)
-  const n = p.enrolamentos.length, H = 230, PASSO = 200, W = Math.max(760, 470 + (n - 2) * PASSO);
+  const cu = S.folha && S.folha.fitaCobre, pc = cu ? String(S.folha.pinoCobre || "").trim() : "";
+  const n = p.enrolamentos.length, H = cu ? (pc ? 262 : 250) : 230, PASSO = 200, W = Math.max(760, 470 + (n - 2) * PASSO);
   const xn = n > 1 ? W / 2 - (n - 2) * PASSO / 2 : W / 2; // centro do núcleo
   let o = `<text x="${xn}" y="26" text-anchor="middle" font-size="22">${esc(p.magnetico.nucleo)}</text>`;
   p.enrolamentos.forEach((w, i) => {
@@ -930,12 +931,19 @@ function esquemaSVG(p) {
   });
   if (n > 1) o += `<path d="M${xn - 6} 70 V182 M${xn + 6} 70 V182" stroke="#212121" stroke-width="2"/>`;
   else o += `<path d="M${W / 2 - 44} 70 V182 M${W / 2 - 34} 70 V182" stroke="#212121" stroke-width="2"/>`;
+  if (cu) { // fita de cobre em volta do núcleo e das bobinas; se ligada, sai num pino do lado direito, abaixo dos outros
+    const xL = (n > 1 ? xn : W / 2) - 74, xR = (n > 1 ? xn + 44 + (n - 2) * PASSO : W / 2) + 30, yB = pc ? 222 : 210;
+    o += `<g data-ir="fitaCobre"><rect x="${xL}" y="38" width="${xR - xL}" height="${yB - 38}" fill="none" stroke="#c8743c" stroke-width="4"/>`;
+    if (pc) o += `<path d="M${xR - 30} 210 H${xR + 30}" stroke="#212121" stroke-width="1.5"/><text x="${xR + 36}" y="215" font-size="16">${esc(pc)}</text>`;
+    o += `<path d="M${xL + 40} ${yB + 2} L${xL + 56} ${yB + 18}" stroke="#212121" stroke-width="1.5"/><text x="${xL + 60}" y="${yB + 26}" font-size="15">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
+  }
   return `<svg viewBox="0 0 ${W} ${H}" class="fsvg esq" role="img" aria-label="Diagrama esquemático dos enrolamentos com pinos e polaridade">${o}</svg>`;
 }
 function camadasSVG(p) {
   // corte do carretel como no N4-217: flanges dos dois lados, carretel embaixo, enrolamentos empilhados na ordem do arranjo e fita sobre cada um
   const toks = String(p.magnetico.arranjo || "").split(/\s+/).filter((t) => /[A-Za-z0-9]/.test(t));
-  const W = 760, x0 = 190, x1 = 570, fl = 16, ht = 6, top = 24, bot = 20;
+  const cu = S.folha && S.folha.fitaCobre, pc = cu ? String(S.folha.pinoCobre || "").trim() : "";
+  const W = 760, x0 = 190, x1 = 570, fl = 16, ht = 6, top = cu ? 34 : 24, bot = cu ? 52 : 20;
   const hb = toks.length > 3 ? 28 : 40, fs = hb > 30 ? 20 : 17, ty = Math.round(hb / 2 + fs * 0.35); // camadas mais baixas quando são muitas, para caber na folha
   const fita = (k) => S.cons.ntape > 0 || k === toks.length - 1;
   const hEnr = toks.reduce((a, t, k) => a + hb + (fita(k) ? ht + 4 : 4), 0);
@@ -956,6 +964,8 @@ function camadasSVG(p) {
         <text x="${x1 + fl + 66}" y="${y + ht / 2 + 7}" font-size="20">TAPE</text>`;
     }
   });
+  if (cu) o += `<g data-ir="fitaCobre"><rect x="${x0 - fl - 14}" y="${top - 22}" width="${x1 - x0 + 2 * fl + 28}" height="${H - bot - top + 36}" fill="none" stroke="#c8743c" stroke-width="4"/>
+    <text x="${(x0 + x1) / 2}" y="${H - 10}" text-anchor="middle" font-size="16">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
   return `<svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Winding layer diagram / Diagrama das camadas: carretel embaixo, enrolamentos na ordem do arranjo, fita sobre cada um">${o}</svg>`;
 }
 // vistas do carretel: as do fornecedor, anexadas por núcleo (E.desenhos), ou o desenho de referência do fabricante publicado com o motor
@@ -1045,7 +1055,7 @@ function desenhaPaginas() {
     <table class="ft"><tbody>
       <tr><td colspan="4"><b>TAPE STRUCTURE DIAGRAM / DIAGRAMA DE ESTRUTURA DE FITAS:</b></td></tr>
       <tr><th>Coil tape / Fita bobina:</th><td>${chk("fitaBobina", "Yes / Sim")}</td><th>Core tape / Fita ferrite:</th><td>${chk("fitaNucleo", "Yes / Sim")}</td></tr>
-      <tr><th>Copper core tape / Fita núcleo cobre:</th><td>${chk("fitaCobre", "Yes / Sim")}</td><th>Tape Color / Cor da fita:</th><td>${radio("corFita", "amarelo", "Yellow / Amarelo")} ${radio("corFita", "azul", "Blue / Azul")} ${radio("corFita", "disp", "Available / Disponível")}</td></tr>
+      <tr><th>Copper core tape / Fita núcleo cobre:</th><td>${chk("fitaCobre", "Yes / Sim")}${F.fitaCobre ? ` · Pin / Pino: ${valor("pinoCobre", F.pinoCobre || "—", false, "n")}` : ""}</td><th>Tape Color / Cor da fita:</th><td>${radio("corFita", "amarelo", "Yellow / Amarelo")} ${radio("corFita", "azul", "Blue / Azul")} ${radio("corFita", "disp", "Available / Disponível")}</td></tr>
       <tr><td colspan="4" class="obs">Tape / Fita: ${nf(S.cons.ntape, 0)} × ${nf(S.cons.ttape, 2)} mm between windings / entre enrolamentos; ${nf(S.cons.nout, 0)} outer / externa.</td></tr></tbody></table>
     <table class="ft"><tbody>
       <tr><td colspan="4"><b>IMPORTANT DESCRIPTIONS / DESCRIÇÕES IMPORTANTES:</b></td></tr>
