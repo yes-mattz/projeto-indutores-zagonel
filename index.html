@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Magnéticos Zagonel</title>
 <link rel="icon" href="https://www.zagonel.com.br/favicon.ico">
+<script>try { const t = localStorage.getItem("zg-mag-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
@@ -17,6 +18,10 @@
 :root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#121212);--sup:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#212121,#ececec);--mut:light-dark(#616161,#a3a3a3);--rule:light-dark(#e0e0e0,#333333);--pan:light-dark(#f5f5f5,#262626);--verde:#009a42;--verde2:light-dark(#007a34,#2fbf6b);--amarelo:#f6b538;--amarelo2:light-dark(#8a5a00,#f6b538);--erro:light-dark(#c62828,#ef5350);--cu:var(--verde);--nu:var(--amarelo);--ok:light-dark(#546e7a,#90a4ae);--warn:var(--amarelo2);--sombra:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
+.tema{flex:none;background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
+.tema:hover{background:rgba(255,255,255,.14)}
+.tema:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.tema svg{width:22px;height:22px;fill:currentColor}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
@@ -205,7 +210,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .pf-proj b.falta{color:var(--amarelo2)}
 .pf-proj:hover b{color:var(--verde2)}
 /* .imp: imita a impressão na tela por um instante, para medir cada folha antes de imprimir (ajustaImpressao) */
-.imp .pg{width:calc(186mm / var(--z,1));max-width:none;padding:0;gap:8px;zoom:var(--z,1)}.imp .ft th,.imp .ft td{padding:2px 5px}.imp .fsvg.esq{max-height:46mm}.imp .so-tela,.imp .vz-acoes,.imp .vz-vazio .bt{display:none!important}
+.imp .pg{width:186mm;max-width:none;padding:0;gap:8px}.imp .pg>*{zoom:var(--z,1)}.imp .ft th,.imp .ft td{padding:2px 5px}.imp .fsvg.esq{max-height:46mm}.imp .so-tela,.imp .vz-acoes,.imp .vz-vazio .bt{display:none!important}
 .pf-enr{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
 .pf-enr b{flex:1 1 100%;font-size:13px}
 .ass{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:18px 0 10px}
@@ -214,7 +219,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .folha-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
 .folha-ctl label{min-width:170px}
 .sobre{max-width:70ch;display:flex;flex-direction:column;gap:12px}
-@media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:0;break-after:page}.pg:last-child{break-after:auto}.pg{gap:8px;zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:46mm}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:12mm}}
+@media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:12mm;gap:8px;break-after:page}.pg:last-child{break-after:auto}.pg>*{zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:46mm}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:0}}
 </style>
 </head>
 <body>
@@ -228,6 +233,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
     <button role="tab" aria-selected="false" data-v="sobre">Como funciona</button>
   </nav>
   <div class="motor" id="motor" data-s="..."><i></i><span id="motor-txt">Conectando ao motor…</span></div>
+  <button type="button" class="tema" id="b-tema"></button>
 </header>
 
 <main>
@@ -239,7 +245,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
     </div>
     <form class="ent" id="form" autocomplete="off" onsubmit="return false">
       <div class="barra-ent">
-        <button type="button" class="bt min" id="b-exemplo">Novo (exemplo)</button>
+        <button type="button" class="bt min" id="b-exemplo">Novo</button>
         <label class="bt min" style="flex-direction:row">Abrir<input type="file" id="b-abrir" accept=".json" hidden></label>
         <button type="button" class="bt min" id="b-salvar">Salvar .json</button>
       </div>
@@ -500,8 +506,7 @@ function cartaoEstoque(g) {
     </div>
   </section>`;
 }
-const K_REC = "zg-mag-recolhidos";
-let recolhidos = ler(K_REC) || [];
+let recolhidos = Object.keys(GRUPOS); // toda vez que a página abre, os grupos do estoque começam recolhidos
 function desenhaEstoque() {
   const q = $("#e-busca") ? $("#e-busca").value : "";
   $("#est-grade").innerHTML = Object.keys(GRUPOS).map(cartaoEstoque).join("");
@@ -531,7 +536,7 @@ $("#v-estoque").addEventListener("click", (e) => {
   else if (d.rec) {
     const c = b.closest(".cartao"), fecha = !c.classList.contains("fechado");
     c.classList.toggle("fechado", fecha); c.querySelector(".corpo").hidden = fecha; b.setAttribute("aria-expanded", !fecha);
-    recolhidos = fecha ? [...new Set([...recolhidos, d.rec])] : recolhidos.filter((x) => x !== d.rec); grava(K_REC, recolhidos);
+    recolhidos = fecha ? [...new Set([...recolhidos, d.rec])] : recolhidos.filter((x) => x !== d.rec);
   }
   else if (d.restaura) { E.ocultos[d.restaura] = []; salvaEstoque(); }
   else if (d.rmG) {
@@ -604,6 +609,22 @@ $("#form").addEventListener("input", (e) => {
 $("#form").addEventListener("change", (e) => e.target.dispatchEvent(new Event("input", { bubbles: true })));
 $("#enrs").addEventListener("click", (e) => { if (e.target.dataset.rm !== undefined) { S.wind.splice(+e.target.closest(".enr").dataset.i, 1); grava(K_PROJ, S); desenhaEnrs(); } });
 $("#add-enr").onclick = () => { S.wind.push({ name: "S" + S.wind.length, N: 1, ipk: 0, irms: 0, forma: S.wind[0].forma, allow: { E: 1 }, pIni: "", pFim: "" }); if (S.wind.length === 2) S.wind[0].N = S.wind[0].N || 1; grava(K_PROJ, S); desenhaEnrs(); };
+// modo claro/escuro: sem escolha salva, segue o sistema; o botão grava a escolha (zg-mag-tema), aplicada no <head> antes de desenhar
+const ICONE_SOL = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ICONE_LUA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>';
+const escuro = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
+function iconeTema() {
+  const b = $("#b-tema"), d = escuro(), t = d ? "Mudar para modo claro" : "Mudar para modo escuro";
+  b.innerHTML = d ? ICONE_SOL : ICONE_LUA; b.title = t; b.setAttribute("aria-label", t);
+}
+$("#b-tema").onclick = () => {
+  const t = escuro() ? "light" : "dark";
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem("zg-mag-tema", t); } catch (e) {}
+  iconeTema();
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", iconeTema);
+iconeTema();
 $("#b-exemplo").onclick = () => { S = structuredClone(EXEMPLO); grava(K_PROJ, S); preenche(); };
 
 function entradas() {
@@ -1053,7 +1074,7 @@ function desenhaPaginas() {
       <tr><td class="ass"><span></span><b>Ass.: (Prepared by / Preparado por)</b><span></span><b>Ass.: (Approved by / Aprovado por)</b></td></tr></tbody></table>
   </div></article>`;
 }
-// Antes de imprimir: mede cada folha com o leiaute da impressão (A4, margem 12 mm: 186 × 273 mm) e reduz a que passar,
+// Antes de imprimir: mede cada folha com o leiaute da impressão (A4 sem margem de página, para o navegador não imprimir endereço e data; a margem de 12 mm é o padding de .pg: 186 × 273 mm úteis) e reduz a que passar,
 // para não sobrar uma linha numa página quase em branco (3 ou mais enrolamentos alongam a folha 2).
 function ajustaImpressao() {
   const pgs = document.querySelectorAll("#folha .pg"), lim = (273 * 96 / 25.4) * 0.98, raiz = document.documentElement;
