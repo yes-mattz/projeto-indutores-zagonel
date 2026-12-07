@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Magnéticos Zagonel</title>
+<link rel="icon" href="https://www.zagonel.com.br/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* VOICE trabalho: ferramenta interna de engenharia da Zagonel, aberta o dia todo na mesa de projeto
+   IDEA aplicativo no padrão visual do site zagonel.com.br: barra verde com o logotipo, superfícies brancas sobre cinza claro, amarelo nos destaques
+   PICTURE ranking dos projetos como barras de perda (cobre em verde, núcleo em amarelo) e o corte da janela do escolhido
+   COLOUR fundo #F5F5F5, superfície #FFFFFF, primário #009A42, secundário #F6B538 (tema Vuetify do site), tinta #212121
+   TYPE Roboto (a do site) em todos os tamanhos, peso 700 nos títulos
+   LAYOUT laptop: barra fixa no topo, painel de entradas de 380px com rolagem própria e botão Calcular preso embaixo, resultado com rolagem própria à direita; celular: resultado primeiro, entradas depois, barra Calcular fixa no rodapé */
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#121212);--sup:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#212121,#ececec);--mut:light-dark(#616161,#a3a3a3);--rule:light-dark(#e0e0e0,#333333);--pan:light-dark(#f5f5f5,#262626);--verde:#009a42;--verde2:light-dark(#007a34,#2fbf6b);--amarelo:#f6b538;--amarelo2:light-dark(#8a5a00,#f6b538);--erro:light-dark(#c62828,#ef5350);--cu:var(--verde);--nu:var(--amarelo);--ok:light-dark(#546e7a,#90a4ae);--warn:var(--amarelo2);--sombra:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:700;letter-spacing:-.005em;line-height:1.2;margin:0}
+h2{font-size:clamp(18px,1.8vw,22px)}
+h3{font-size:16px}
+p{margin:0}
+a{color:var(--verde2)}
+button,input,select{font:inherit;color:inherit}
+.app{background:var(--verde);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));box-shadow:0 2px 4px rgba(0,0,0,.2);position:relative;z-index:3;flex:none}
+.logo{display:flex;align-items:center;height:56px;gap:12px;color:#fff;text-decoration:none;font-weight:700;font-size:22px}
+.logo img{height:30px;width:auto;display:block}
+.app-nome{font-size:15px;font-weight:500;padding-left:12px;border-left:1px solid rgba(255,255,255,.45);white-space:nowrap}
+nav{display:flex;align-self:stretch;overflow-x:auto;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:0 14px;min-height:48px;cursor:pointer;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.8);white-space:nowrap}
+nav button[aria-selected=true]{color:#fff;border-color:var(--amarelo)}
+nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.motor{margin-left:auto;font-size:13px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border-radius:9999px;padding:4px 12px;white-space:nowrap}
+.motor i{width:8px;height:8px;border-radius:50%;background:#ddd;display:inline-block}
+.motor[data-s=ok] i{background:var(--amarelo)}
+.motor[data-s=erro]{background:var(--erro)}
+@media(max-width:899px){.app{padding-top:0}nav{order:5;flex:1 1 100%;margin:0 -16px;padding:0 6px}.motor{margin-left:auto}.app-nome{display:none}}
+@media(max-width:480px){.motor span{max-width:140px;overflow:hidden;text-overflow:ellipsis}}
+main{flex:1;min-height:0;overflow:auto}
+.vista[hidden]{display:none}
+.pagina{max-width:1320px;margin:0 auto;padding:20px max(16px,3vw) 40px}
+.grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:16px max(16px,env(safe-area-inset-left,0px)) 96px}
+@media(min-width:900px){main:has(#v-projeto:not([hidden])){overflow:hidden}#v-projeto,#v-projeto .grade{height:100%}.grade{grid-template-columns:380px minmax(0,1fr);padding:0;gap:0}.ent{order:1;overflow:auto;border-right:1px solid var(--rule);background:var(--sup)}.res{order:2;overflow:auto;padding:20px 24px 40px}}
+.ent{display:flex;flex-direction:column;background:var(--sup)}
+@media(max-width:899px){.ent{border-radius:12px;box-shadow:var(--sombra)}}
+.barra-ent{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--sup);z-index:1}
+fieldset{border:0;border-bottom:1px solid var(--rule);margin:0;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 12px}
+legend{float:left;width:100%;grid-column:1/-1;font-weight:700;font-size:14px;padding:0;margin-bottom:2px;color:var(--verde2)}
+details>fieldset legend{color:var(--ink)}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+label.lin{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--verde)}
+input[type=text],input[type=number],input[type=date],select{font-size:16px;padding:7px 9px;border:1px solid var(--rule);background:var(--sup);border-radius:4px;width:100%;color:var(--ink)}
+input[type=text]:hover,input[type=number]:hover,input[type=date]:hover,select:hover{border-color:var(--mut)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
+.larga{grid-column:1/-1}
+.enr{grid-column:1/-1;border-top:1px dashed var(--rule);padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px 10px}
+.enr:first-of-type{border-top:0;padding-top:0}
+.enr .cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.enr .dupla{grid-column:span 2}
+.fios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 14px}
+.pesos{grid-template-columns:minmax(0,1fr);gap:6px}
+.pesos .nota{margin-bottom:4px}
+label.peso{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;align-items:center;gap:10px;color:var(--ink);font-size:14px}
+.peso input[type=range]{width:100%;height:28px;accent-color:var(--verde);cursor:pointer}
+.peso output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.rot{display:inline-flex;align-items:center;gap:5px}
+.dica{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mut);font:700 11px/1 Roboto,Arial,sans-serif;padding:0;cursor:help;vertical-align:middle;margin-left:4px}
+.dica:hover,.dica:focus-visible{color:var(--verde2)}
+.dica::before{content:"";position:absolute;width:32px;height:32px}
+#balao{position:fixed;z-index:10;max-width:280px;background:#212121;color:#fff;font:13px/1.4 Roboto,Arial,sans-serif;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
+details{border-bottom:1px solid var(--rule)}
+details>summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 16px;list-style-position:inside}
+details>summary:hover{background:var(--pan)}
+details>fieldset{border-bottom:0;border-top:1px solid var(--rule)}
+.bt{border:1px solid var(--verde);color:var(--verde2);background:var(--sup);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.bt:hover{background:color-mix(in srgb,var(--verde) 8%,var(--sup))}
+.bt.pri{background:var(--verde);color:#fff;box-shadow:var(--sombra)}
+.bt.pri:hover{background:#007a34}
+.bt.min{border-color:transparent;padding:4px 10px;min-height:34px;font-size:13px}
+.bt.min:hover{border-color:transparent}
+.bt:disabled{opacity:.45;cursor:default}
+.acoes{display:flex;flex-wrap:wrap;gap:8px}
+.fixa{position:sticky;bottom:0;margin-top:auto;background:var(--sup);border-top:1px solid var(--rule);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:2}
+.carga{position:absolute;left:0;right:0;top:-1px;height:4px;overflow:hidden;background:color-mix(in srgb,var(--verde) 18%,transparent)}
+.carga i{position:absolute;top:0;bottom:0;width:35%;background:var(--verde);animation:carga 1.1s ease-in-out infinite}
+@keyframes carga{from{left:-35%}to{left:100%}}
+@media(prefers-reduced-motion:reduce){.carga i{animation:none;width:100%;opacity:.6}}
+.res.ocupado>*:not(.carga-res){opacity:.45;transition:opacity .2s;pointer-events:none}
+.carga-res{position:sticky;top:0;z-index:2;background:var(--sup);border-radius:8px;box-shadow:var(--sombra);padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-weight:500;font-variant-numeric:tabular-nums}
+.carga-res .carga{position:relative;top:0;height:6px;border-radius:3px}
+.fixa .bt.pri{flex:0 0 auto;min-width:140px;justify-content:center}
+.fixa .st{font-size:13px;color:var(--mut);flex:1 1 150px}
+@media(max-width:899px){.fixa{position:fixed;left:0;right:0;bottom:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-bottom:max(10px,env(safe-area-inset-bottom,0px));box-shadow:0 -2px 6px rgba(0,0,0,.12)}}
+.res{display:flex;flex-direction:column;gap:16px}
+.res>*,.ent>*{flex-shrink:0}
+.cartao{background:var(--sup);border-radius:12px;box-shadow:var(--sombra);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.achado{display:flex;flex-direction:column;gap:4px}
+.achado .sub{color:var(--mut);font-size:14px}
+.bloco{display:flex;flex-direction:column;gap:10px}
+.bloco-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.bloco-cab h3{flex:1}
+.bloco-cab .acoes{display:flex;flex-wrap:wrap;gap:6px}
+.tab-p{font-size:14px}
+.tab-p tbody tr{cursor:pointer}
+.tab-p tbody tr:hover{background:var(--pan)}
+.tab-p tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--verde) 12%,var(--sup));box-shadow:inset 3px 0 0 var(--verde)}
+.tab-p td.q{color:var(--erro);font-weight:700}
+.rel-g{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 28px}
+@media(min-width:1300px){.rel-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rel-s.larga{grid-column:1/-1}}
+.rel-s{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rel-s h4{margin:0;font-size:15px;font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--rule)}
+.kv{font-size:14px}
+.kv th{font-weight:400;color:var(--mut);text-align:left;width:42%;vertical-align:top}
+.kv.mat td:first-child{color:var(--mut);white-space:nowrap}
+.papel.corte{max-width:820px;padding:0;overflow:hidden}
+.corte-svg .cz{font:11px Roboto,Arial,sans-serif;fill:#4a4f55;stroke:none}
+.corte-svg .cz.b{font-weight:700;fill:#212121}
+.leg-corte{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.leg-corte i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.papel{background:#fff;border-radius:6px;padding:6px;max-width:560px}
+.papel svg{width:100%;height:auto;display:block}
+.papel .fsvg text{font-family:Roboto,Arial,sans-serif}
+.seq{margin:0;padding:0;list-style:none;counter-reset:passo;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.seq li:not(.fita){counter-increment:passo}
+.seq li:not(.fita)::before{content:counter(passo) ". ";font-weight:700}
+.seq li.fita{color:var(--mut);font-size:13px;padding-left:1.4em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:500;font-size:13px;color:var(--mut)}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:240px;border:1px solid var(--rule);border-radius:8px;background:var(--sup)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sup);stroke-width:4px}
+.avisos{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.avisos li.r{color:var(--erro)}
+.avisos li.a{color:var(--warn)}
+.vazio{background:var(--sup);border-radius:12px;border:1px dashed var(--rule);padding:28px;color:var(--mut)}
+.nota{font-size:13px;color:var(--mut)}
+.est-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.est-barra input[type=text]{max-width:240px}
+.rec{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:4px 6px 4px 0;text-align:left}
+.rec svg{width:22px;height:22px;fill:currentColor;flex:none;transition:transform .15s}
+.rec .nota{font-weight:400}
+.fechado .rec svg{transform:rotate(-90deg)}
+.fechado .est-barra{margin-bottom:0}
+.fechado .est-barra .bt,.fechado #e-busca{display:none}
+.est-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.est-grade td.rm{width:1%;padding:2px}
+.x{border:0;background:none;color:var(--mut);font-size:20px;line-height:1;width:32px;height:32px;border-radius:50%;cursor:pointer}
+.x:hover{background:color-mix(in srgb,var(--erro) 12%,transparent);color:var(--erro)}
+.tag-add{font-size:11px;font-weight:500;color:var(--verde2);border:1px solid currentColor;border-radius:9999px;padding:0 6px;margin-left:4px;white-space:nowrap}
+.novo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 10px;padding:12px;background:var(--pan);border-radius:8px;margin-bottom:8px}
+.novo .acoes{align-items:center}
+@media(min-width:601px){.est-grade td[data-l="Código"]{width:220px}.est-grade td[data-l="Usa"]{width:44px}}
+.est-grade td input[type=text]{font-size:14px;padding:4px 6px;min-width:8em}
+.est-grade tr.off td{color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);color:var(--mut)}}
+.folha{display:flex;flex-direction:column;gap:20px;font-family:"Times New Roman",Times,serif;color:#000}
+.pg{background:#fff;max-width:860px;width:100%;padding:28px 30px;box-shadow:var(--sombra);display:flex;flex-direction:column;gap:14px}
+.ft{border-collapse:collapse;width:100%;border:2px solid #000;font-size:13px;color:#000}
+.ft th,.ft td{border:1px solid #000;padding:3px 6px;color:#000;vertical-align:middle;font-weight:400}
+.ft th{font-weight:700;text-align:left}
+.ft .c{text-align:center}
+.ft .cinza{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ft .big{font-size:18px}
+.ft.int{border:1px solid #000}
+.cabf .lg{width:150px;text-align:center;background:var(--verde);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cabf .lg img{height:34px;display:inline-block}
+.pcab{display:flex;justify-content:space-between;font:13px Arial,sans-serif;color:#000}
+.ft.nucleo{table-layout:fixed}
+.ft.nucleo td.vista-c{border:2px solid #000;height:260px;vertical-align:top;padding:4px 6px;position:relative}
+.ft.nucleo tr.ref td.vista-c{height:auto}
+.vista-c b{display:block}
+.vista-c img{display:block;max-width:100%;max-height:225px;margin:6px auto 0;object-fit:contain}
+.ft.nucleo tr.ref img{max-height:400px}
+.vista-c:focus-visible{outline:2px solid var(--verde);outline-offset:-4px}
+.vz-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:200px;color:#666;font:13px Roboto,Arial,sans-serif;text-align:center;border:1px dashed #aaa;margin-top:6px;padding:0 8px}
+.vz-acoes{position:absolute;top:2px;right:2px;display:flex;gap:2px;background:#fff}
+.vz-acoes .bt,.vz-vazio .bt{color:#007a34;background:#fff}
+.obs{font-size:12px;color:#333}
+.fsvg{display:block;width:100%;height:auto}
+.fsvg text{font-family:"Times New Roman",serif;fill:#000;stroke:none}
+.fv{display:inline-block;min-width:6em;min-height:1.3em;border-bottom:1px dotted #777;padding:0 2px;color:#000;vertical-align:bottom}
+.fv.n{min-width:1.6em;text-align:center}
+.fv.falta{background:#fff3cd}
+.folha [data-ir]{cursor:pointer}
+.folha [data-ir]:hover{outline:1px dashed var(--verde);outline-offset:1px}
+.fc{display:inline-flex;flex-direction:row;align-items:center;gap:4px;color:#000;font-size:13px;white-space:nowrap}
+.mk{display:inline-block;width:12px;height:12px;border:1px solid #000;font:700 10px/10px Arial,sans-serif;text-align:center;color:#000;flex:none}
+.folha-grade{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media(min-width:1180px){.folha-grade{grid-template-columns:minmax(0,860px) 340px;justify-content:center}.painel-f{order:2;position:sticky;top:12px;max-height:calc(100vh - 90px);overflow:auto}}
+.painel-f{background:var(--sup);border-radius:12px;box-shadow:var(--sombra);display:flex;flex-direction:column}
+.pf-cab{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--sup);z-index:1}
+.painel-f fieldset:last-of-type{border-bottom:0}
+.pf-lista{display:flex;flex-direction:column}
+.pf-proj{display:flex;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--rule);background:none;padding:6px 0;font-size:13px;color:var(--mut);cursor:pointer;text-align:left}
+.pf-proj b{color:var(--ink);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-proj b.falta{color:var(--amarelo2)}
+.pf-proj:hover b{color:var(--verde2)}
+/* .imp: imita a impressão na tela por um instante, para medir cada folha antes de imprimir (ajustaImpressao) */
+.imp .pg{width:calc(186mm / var(--z,1));max-width:none;padding:0;gap:8px;zoom:var(--z,1)}.imp .ft th,.imp .ft td{padding:2px 5px}.imp .fsvg.esq{max-height:46mm}.imp .so-tela,.imp .vz-acoes,.imp .vz-vazio .bt{display:none!important}
+.pf-enr{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
+.pf-enr b{flex:1 1 100%;font-size:13px}
+.ass{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:18px 0 10px}
+.ass span{width:260px;border-bottom:1px solid #000;height:34px}
+@media(max-width:600px){.pg{padding:14px 10px}.ft{font-size:12px}}
+.folha-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.folha-ctl label{min-width:170px}
+.sobre{max-width:70ch;display:flex;flex-direction:column;gap:12px}
+@media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:0;break-after:page}.pg:last-child{break-after:auto}.pg{gap:8px;zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:46mm}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<header class="app">
+  <span class="logo"><img src="https://www.zagonel.com.br/images/Logo-Zagonel.svg" alt="Zagonel" onerror="this.replaceWith(document.createTextNode('Zagonel'))"></span>
+  <span class="app-nome">Projeto de magnéticos</span>
+  <nav role="tablist" aria-label="Seções">
+    <button role="tab" aria-selected="true" data-v="projeto">Projeto</button>
+    <button role="tab" aria-selected="false" data-v="estoque">Estoque</button>
+    <button role="tab" aria-selected="false" data-v="folha">Folha de especificação</button>
+    <button role="tab" aria-selected="false" data-v="sobre">Como funciona</button>
+  </nav>
+  <div class="motor" id="motor" data-s="..."><i></i><span id="motor-txt">Conectando ao motor…</span></div>
+</header>
+
+<main>
+<!-- PROJETO -->
+<section class="vista" id="v-projeto">
+  <div class="grade">
+    <div class="res" id="res">
+      <div class="vazio" id="res-vazio">Calcule para ver os projetos.</div>
+    </div>
+    <form class="ent" id="form" autocomplete="off" onsubmit="return false">
+      <div class="barra-ent">
+        <button type="button" class="bt min" id="b-exemplo">Novo (exemplo)</button>
+        <label class="bt min" style="flex-direction:row">Abrir<input type="file" id="b-abrir" accept=".json" hidden></label>
+        <button type="button" class="bt min" id="b-salvar">Salvar .json</button>
+      </div>
+      <fieldset>
+        <legend>Item</legend>
+        <label>Código Zagonel<input type="text" id="i-codigo" placeholder="0107000000"></label>
+        <label>Revisão<input type="text" id="i-rev"></label>
+        <label class="larga">Descrição<input type="text" id="i-nome"></label>
+        <label>Produto<input type="text" id="i-cliente"></label>
+        <label>Projetista<input type="text" id="i-projetista"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Operação (pior caso)</legend>
+        <label>f comutação (kHz)<input type="number" id="op-f" step="any" min="1"></label>
+        <label>L do enrol. 1 (µH)<input type="number" id="op-L" step="any" min="0"></label>
+        <label>Fluxo definido por<select id="op-fluxo"><option value="corrente">corrente</option><option value="tensao">tensão</option></select></label>
+        <label data-tensao>V aplicada (V)<input type="number" id="op-V" step="any"></label>
+        <label data-tensao>Forma da tensão<select id="op-formaV"><option value="quad2">quadrada ±V</option><option value="pulso">pulso (forward)</option></select></label>
+      </fieldset>
+      <fieldset id="enrs">
+        <legend>Enrolamentos</legend>
+        <div class="larga acoes"><button type="button" class="bt min" id="add-enr">Acrescentar enrolamento</button></div>
+      </fieldset>
+      <fieldset class="pesos">
+        <legend>Pesos da nota</legend>
+        <label class="peso" for="w-P"><span>Perdas</span><input type="range" id="w-P" min="0" max="1" step="0.05"><output id="o-P" for="w-P"></output></label>
+        <label class="peso" for="w-L"><span>Dispersão</span><input type="range" id="w-L" min="0" max="1" step="0.05"><output id="o-L" for="w-L"></output></label>
+        <label class="peso" for="w-M"><span>Fabricação</span><input type="range" id="w-M" min="0" max="1" step="0.05"><output id="o-M" for="w-M"></output></label>
+        <label class="peso" for="w-V"><span>Volume</span><input type="range" id="w-V" min="0" max="1" step="0.05"><output id="o-V" for="w-V"></output></label>
+        <label class="peso" for="w-A"><span>Área na placa</span><input type="range" id="w-A" min="0" max="1" step="0.05"><output id="o-A" for="w-A"></output></label>
+      </fieldset>
+      <details>
+        <summary>Limites, construção e busca</summary>
+        <fieldset>
+          <legend>Limites</legend>
+          <label>B pico máx. (T)<input type="number" id="tgt-Bmax" step="0.01"></label>
+          <label>J máx. (A/mm²)<input type="number" id="tgt-J" step="0.5"></label>
+          <label>ΔT máx. (°C)<input type="number" id="tgt-dT" step="1"></label>
+          <label>Entreferro máx. (mm)<input type="number" id="tgt-gapMax" step="0.1"></label>
+          <label>Dispersão alvo (%)<input type="number" id="tgt-Llk" step="0.1"></label>
+          <label class="lin"><input type="checkbox" id="tgt-LlkReq"> Exigir dispersão</label>
+        </fieldset>
+        <fieldset>
+          <legend>Temperaturas e harmônicos</legend>
+          <label>T do cobre (°C)<input type="number" id="op-T" step="1"></label>
+          <label>T do núcleo (°C)<input type="number" id="op-Tcore" step="1"></label>
+          <label>Harmônicos<input type="number" id="op-NH" step="1" min="1" max="40"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Construção</legend>
+          <label>Margem lateral (mm)<input type="number" id="cons-margin" step="0.1"></label>
+          <label>Fitas entre enrol.<input type="number" id="cons-ntape" step="1" min="0"></label>
+          <label>Espessura da fita (mm)<input type="number" id="cons-ttape" step="0.01"></label>
+          <label>Fitas externas<input type="number" id="cons-nout" step="1" min="0"></label>
+          <label>Fita por camada (mm)<input type="number" id="cons-til" step="0.01"></label>
+          <label>Empacotamento<input type="number" id="cons-kpack" step="0.01"></label>
+          <label>Camadas<select id="cons-fill"><option value="even">equilibradas</option><option value="full">cheias</option></select></label>
+          <label>Modelo de Fr<select id="cons-mode"><option value="porcao">por porção</option><option value="bal">1D equilibrado</option></select></label>
+        </fieldset>
+        <fieldset>
+          <legend>Busca</legend>
+          <label>Fios em paralelo máx.<input type="number" id="opt-npMax" step="1" min="1"></label>
+          <label>Candidatos por enrol.<input type="number" id="opt-K" step="1" min="2"></label>
+          <label>Tol. relação S (%)<input type="number" id="opt-tolS" step="0.5"></label>
+          <label>Tol. relação aux. (%)<input type="number" id="opt-tolA" step="0.5"></label>
+        </fieldset>
+      </details>
+      <div class="fixa">
+        <div class="carga" id="carga" hidden role="progressbar" aria-label="Calculando"><i></i></div>
+        <button type="button" class="bt pri" id="b-calc" disabled>Calcular</button>
+        <button type="button" class="bt" id="b-parar" hidden>Parar</button>
+        <span class="st" id="st" role="status">Esperando o motor.</span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ESTOQUE -->
+<section class="vista" id="v-estoque" hidden><div class="pagina">
+  <div class="est-barra">
+    <h2 style="flex:1 1 220px">O que a Zagonel tem para montar</h2>
+    <button type="button" class="bt min" id="e-exportar">Exportar estoque (.json)</button>
+    <label class="bt min" style="flex-direction:row">Importar estoque<input type="file" id="e-importar" accept=".json" hidden></label>
+  </div>
+  <p class="nota" id="e-aviso" style="margin-bottom:14px"></p>
+  <div class="est-grade" id="est-grade"></div>
+</div></section>
+
+<!-- FOLHA -->
+<section class="vista" id="v-folha" hidden><div class="pagina">
+  <div class="folha-ctl">
+    <h2 style="flex:1 1 260px">Datasheet de indutor (N4-217)</h2>
+    <span class="nota" style="flex:1 1 260px">Preencha no painel. Clicar num campo da folha leva até ele; em amarelo, o que falta.</span>
+    <button type="button" class="bt pri" onclick="print()">Imprimir ou salvar PDF</button>
+  </div>
+  <div class="folha-grade">
+    <form class="painel-f" id="painel-f" autocomplete="off" onsubmit="return false" aria-label="Dados da folha de especificação" hidden></form>
+    <div id="folha"></div>
+  </div>
+</div></section>
+
+<!-- SOBRE -->
+<section class="vista" id="v-sobre" hidden><div class="pagina">
+  <div class="sobre">
+    <h2>De onde vêm os números</h2>
+    <p>Motor: Otimizador de Magnéticos, Prof. Renan Duarte (GEDRE/UFSM), via API pública em <a href="https://duarterr.github.io/Inductor_Design/" target="_blank" rel="noopener">duarterr.github.io/Inductor_Design</a>. Roda no navegador; nada vai para servidor. Sem internet, não calcula.</p>
+    <p>Modelos: Dowell por harmônico (cobre), iGSE com curvas de datasheet (núcleo), entreferro com espraiamento, dispersão 1D, ΔT por convecção natural.</p>
+    <p>Modelo em validação: perdas e ΔT servem para comparar projetos, não para prever a bancada.</p>
+  </div>
+</div></section>
+</main>
+
+<script>
+{
+const MOTOR = "https://duarterr.github.io/Inductor_Design/";
+const ORIGEM = "https://duarterr.github.io";
+const K_PROJ = "zg-mag-projeto", K_EST = "zg-mag-estoque";
+const AUTOTESTE = location.hash === "#autoteste";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (v, d = 2) => (v === null || v === undefined || !isFinite(v) ? "—" : (+v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const nw = (v) => (v === null || v === undefined || !isFinite(v) ? "—" : nf(v, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(Math.abs(v) || 1))))));
+const log = (m) => console.log("[visual] " + m);
+const FORMAS = { tri: "triangular", serra: "dente de serra", quad: "pulso retangular", quad2: "quadrada ±", sen: "senoide", msen: "meia senoide" };
+
+// exemplo próprio (não é produto real): indutor de buck CCM
+const EXEMPLO = {
+  info: { nome: "Exemplo: buck 100 kHz, 330 µH, 1,5 A", codigo: "", rev: "A", cliente: "", projetista: "" },
+  op: { f: 100, L: 330, T: 100, Tcore: 90, NH: 15, fluxo: "corrente", V: 400, formaV: "quad2" },
+  wind: [{ name: "L", N: 1, ipk: 2, irms: 1.53, forma: "tri", allow: { E: 1 }, pIni: "1", pFim: "2" }],
+  tgt: { Bmax: 0.28, J: 6, dT: 50, Llk: 1, LlkReq: false, gapMax: 2.5 },
+  cons: { margin: 0, ntape: 1, ttape: 0.05, nout: 1, til: 0, kpack: 0.95, bulge: 1, fill: "even", tfoil: 0.05, tiw: 0.2, mode: "porcao" },
+  opt: { tolS: 2, tolA: 8, npMax: 6, K: 10 },
+  weights: { P: 1, L: 0.3, M: 0.2, V: 0.4, A: 0.3 },
+  folha: {},
+};
+const ler = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let S = ler(K_PROJ) || structuredClone(EXEMPLO);
+let E = ler(K_EST);           // estoque: { nucleos:{nome:{ok,cod}}, materiais, awg, litz, folhas, tiw }
+let CAT = null;               // catálogo do motor
+let R = null, sel = 0, todos = false; // resultado, projeto escolhido
+
+// ---------- motor (iframe oculto + postMessage) ----------
+const quadro = document.createElement("iframe");
+quadro.hidden = true; quadro.title = "motor de cálculo";
+let pronto = false, nid = 1;
+const pend = new Map();
+function motor(estado, txt) { $("#motor").dataset.s = estado; $("#motor-txt").textContent = txt; }
+function pede(magapi, extra) {
+  return new Promise((ok, falha) => {
+    const id = nid++;
+    pend.set(id, { ok, falha });
+    quadro.contentWindow.postMessage({ magapi, id, ...extra }, ORIGEM);
+  });
+}
+addEventListener("message", (e) => {
+  if (e.origin !== ORIGEM || !e.data || typeof e.data !== "object") return;
+  const d = e.data;
+  if (d.magapi_pronto && e.source === quadro.contentWindow && !pronto) { pronto = true; iniciaMotor(); return; }
+  if ("magapi_resposta" in d && pend.has(d.magapi_resposta)) { const p = pend.get(d.magapi_resposta); pend.delete(d.magapi_resposta); p.ok(d); }
+});
+function carregaQuadro() { pronto = false; quadro.src = MOTOR + "?zg=" + Date.now(); }
+document.body.appendChild(quadro);
+carregaQuadro();
+setTimeout(() => { if (!pronto) { motor("erro", "Motor fora do ar ou sem internet"); $("#st").textContent = "Sem motor. Confira a conexão e recarregue."; log("ERRO motor não respondeu em 30 s"); } }, 30000);
+
+async function iniciaMotor() {
+  const c = await pede("catalogo", { entradas: { extras: E && E.extras } });
+  if (!c.ok) { motor("erro", "Motor respondeu com erro"); return; }
+  CAT = c;
+  motor("ok", `Motor pronto: ${c.nucleos.length} núcleos, ${c.materiais.length} materiais`);
+  log(`catálogo: ${c.nucleos.length} núcleos, ${c.materiais.length} materiais, ${c.fios.round.length} AWG, ${c.fios.litz.length} litz`);
+  if (!E) E = estoquePadrao(); else completaEstoque();
+  desenhaEstoque();
+  $("#b-calc").disabled = false;
+  if (!jaIniciou) { jaIniciou = true; $("#st").textContent = "Pronto."; calcula(); }
+}
+let jaIniciou = false;
+
+// ---------- estoque ----------
+// Cada grupo lista o catálogo do motor (incluindo os itens acrescentados aqui, enviados como "extras").
+// Remover item do catálogo só o esconde (E.ocultos); remover item acrescentado apaga de vez.
+const GRUPOS = {
+  nucleos: { tit: "Núcleos com carretel", lista: () => CAT.nucleos, chave: (x) => x.nome, busca: true,
+    cols: [["Núcleo", (x) => x.nome], ["Ae mm²", (x) => nf(x.Ae_mm2, 1), 1], ["Ve mm³", (x) => nf(x.Ve_mm3, 0), 1], ["b × h mm", (x) => `${nf(x.b_mm, 1)} × ${nf(x.h_mm, 1)}`, 1]],
+    campos: [["n", "Nome", "text"], ["fam", "Família", "text", 1], ["Ae", "Ae (mm²)"], ["le", "le (mm)"], ["Ve", "Ve (mm³)"], ["MLT", "Espira média lN (mm)"], ["b", "Largura útil b (mm)"], ["h", "Altura útil h (mm)"],
+      ["shape", "Perna", ["round:redonda", "rect:retangular", "oval:oblonga"]], ["Lx", "Placa X (mm)", "num", 1], ["Ly", "Placa Y (mm)", "num", 1], ["Lz", "Altura Z (mm)", "num", 1]],
+    novo: (v) => { const c = { n: v.n, fam: v.fam || v.n.replace(/[^A-Za-z].*$/, "") || "Zagonel", Ae: v.Ae, le: v.le, Ve: v.Ve, MLT: v.MLT, b: v.b, h: v.h, shape: v.shape, src: "Zagonel" };
+      ["Lx", "Ly", "Lz"].forEach((k) => { if (v[k] > 0) c[k] = v[k]; }); return { lista: "cores", item: c, chave: v.n }; } },
+  materiais: { tit: "Materiais", lista: () => CAT.materiais, chave: (x) => x.nome,
+    cols: [["Material", (x) => x.nome, 0, (x) => x.fonte], ["Bsat T", (x) => nf(x.Bsat_T, 2), 1], ["µr", (x) => nf(x.mur, 0), 1]],
+    campos: [["nome", "Nome", "text"], ["fonte", "Fabricante", "text", 1], ["Bsat", "Bsat a 100 °C (T)"], ["mur", "µr"], ["Pv100", "Pv a 100 kHz, 200 mT (kW/m³)"], ["alfa", "α (expoente de f)"], ["beta", "β (expoente de B)"]],
+    novo: (v) => ({ lista: "mats", item: { nome: v.nome, fonte: v.fonte || "Zagonel", Bsat: v.Bsat, mur: v.mur, steinmetz: { Pv100: v.Pv100, alfa: v.alfa, beta: v.beta } }, chave: v.nome }) },
+  awg: { tit: "Fio esmaltado", lista: () => CAT.fios.round, chave: (x) => String(x.awg),
+    cols: [["AWG", (x) => x.awg], ["Ø cobre mm", (x) => nf(x.dcu_mm, 3), 1], ["Ø externo mm", (x) => nf(x.dext_mm, 3), 1]],
+    campos: [["awg", "AWG"], ["d", "Ø cobre (mm)"], ["dout", "Ø externo (mm)"]],
+    novo: (v) => CAT.fios.round.some((w) => w.awg === v.awg) ? "AWG já existe na tabela." : { lista: "fios", item: { tipo: "round", nome: "AWG" + v.awg, awg: v.awg, d: v.d * 1e-3, dout: v.dout * 1e-3, n: 1, src: "Zagonel" }, chave: String(v.awg) } },
+  litz: { tit: "Litz", lista: () => CAT.fios.litz, chave: (x) => x.nome, semTodos: true,
+    cols: [["Litz", (x) => x.nome], ["Fios", (x) => x.fios, 1], ["Ø externo mm", (x) => nf(x.dext_mm, 2), 1]],
+    campos: [["nome", "Nome", "text"], ["n", "Nº de fios"], ["awg", "AWG elementar"], ["d", "Ø elementar (mm)"], ["dout", "Ø externo (mm)"]],
+    novo: (v) => ({ lista: "fios", item: { tipo: "litz", nome: v.nome, awg: v.awg, d: v.d * 1e-3, dout: v.dout * 1e-3, n: Math.round(v.n), src: "Zagonel" }, chave: v.nome }) },
+  folhas: { tit: "Folha de cobre", lista: () => CAT.fios.foil_t_mm.map((t) => ({ t })), chave: (x) => String(x.t), semTodos: true,
+    cols: [["Espessura", (x) => nf(x.t, 2) + " mm"]],
+    campos: [["t", "Espessura (mm)"]],
+    novo: (v) => ({ lista: "fios", item: { tipo: "foil", nome: v.t + " mm", d: v.t * 1e-3, dout: v.t * 1e-3, n: 1, src: "Zagonel" }, chave: String(+v.t.toPrecision(4)) }) },
+  tiw: { tit: "TIW (isolação tripla)", lista: () => CAT.fios.tiw, chave: (x) => x.nome, semUso: true,
+    cols: [["TIW", (x) => x.nome], ["Ø cobre mm", (x) => nf(x.dcu_mm, 2), 1], ["Ø externo mm", (x) => nf(x.dext_mm, 2), 1]],
+    campos: [["nome", "Nome", "text"], ["d", "Ø cobre (mm)"], ["dout", "Ø externo (mm)"]],
+    novo: (v) => ({ lista: "fios", item: { tipo: "tiw", nome: v.nome, d: v.d * 1e-3, dout: v.dout * 1e-3, n: 1, src: "Zagonel" }, chave: v.nome }) },
+};
+const TIPO_FIO = { awg: "round", litz: "litz", folhas: "foil", tiw: "tiw" };
+function extraDe(g, k) { // índice do item acrescentado (ou -1)
+  const X = E.extras || {};
+  if (g === "nucleos") return (X.cores || []).findIndex((c) => c.n === k);
+  if (g === "materiais") return (X.mats || []).findIndex((m) => (m.nome ?? m.n) === k);
+  return (X.fios || []).findIndex((f) => f.tipo === TIPO_FIO[g] && (g === "awg" ? String(f.awg) === k : g === "folhas" ? String(+(f.d * 1e3).toPrecision(4)) === k : f.nome === k));
+}
+const listaExtra = (g) => (g === "nucleos" ? "cores" : g === "materiais" ? "mats" : "fios");
+function estoquePadrao() {
+  const P = CAT.padrao, liga = { nucleos: () => true, materiais: (x) => P.matSel.includes(x.nome), awg: () => true, litz: () => false, folhas: () => false, tiw: () => true };
+  const o = { configurado: false, extras: { cores: [], mats: [], fios: [] }, ocultos: {} };
+  for (const g in GRUPOS) o[g] = Object.fromEntries(GRUPOS[g].lista().map((x) => [GRUPOS[g].chave(x), { ok: liga[g](x), cod: "" }]));
+  return o;
+}
+function completaEstoque() { // itens novos do catálogo entram desligados
+  E.extras = E.extras || { cores: [], mats: [], fios: [] }; E.ocultos = E.ocultos || {};
+  for (const g in GRUPOS) { E[g] = E[g] || {}; GRUPOS[g].lista().forEach((x) => { const k = GRUPOS[g].chave(x); if (!E[g][k]) E[g][k] = { ok: false, cod: "" }; }); }
+}
+const oculto = (g, k) => (E.ocultos[g] || []).includes(k);
+const usados = (g) => Object.keys(E[g]).filter((k) => E[g][k].ok && !oculto(g, k));
+function avisoEstoque() {
+  $("#e-aviso").textContent = (E.configurado ? "" : "Padrão do motor. ") + `Na busca: ${usados("nucleos").length} núcleos · ${usados("materiais").length} materiais · ${usados("awg").length} AWG · ${usados("litz").length} litz · ${usados("folhas").length} folhas`;
+}
+function campoNovo([id, rot, tipo, opc]) {
+  if (Array.isArray(tipo)) return `<label>${rot}<select data-n="${id}">${tipo.map((o) => { const [v, t] = o.split(":"); return `<option value="${v}">${t}</option>`; }).join("")}</select></label>`;
+  return `<label>${rot}${opc ? " (opcional)" : ""}<input data-n="${id}" ${tipo === "text" ? 'type="text"' : 'type="number" step="any" min="0"'} ${opc ? "" : "required"}></label>`;
+}
+function cartaoEstoque(g) {
+  const G = GRUPOS[g], itens = G.lista().filter((x) => !oculto(g, G.chave(x))), nOc = (E.ocultos[g] || []).length;
+  const linhas = itens.map((x) => {
+    const k = G.chave(x), it = E[g][k] || (E[g][k] = { ok: false, cod: "" }), add = extraDe(g, k) >= 0;
+    const usa = G.semUso ? "" : `<td data-l="Usa"><input type="checkbox" data-g="${g}" data-k="${esc(k)}" ${it.ok ? "checked" : ""} aria-label="usar ${esc(k)}"></td>`;
+    const cels = G.cols.map(([t, f, num, sub], i) => `<td ${num ? 'class="num"' : ""} data-l="${t}">${esc(f(x))}${i === 0 && add ? ' <span class="tag-add">adicionado</span>' : ""}${sub && sub(x) ? ` <span class="nota">${esc(sub(x))}</span>` : ""}</td>`).join("");
+    return `<tr class="${!G.semUso && !it.ok ? "off" : ""}" data-nome="${esc(k.toLowerCase())}">${usa}${cels}<td data-l="Código"><input type="text" data-g="${g}" data-k="${esc(k)}" data-cod value="${esc(it.cod)}" placeholder="—"></td><td class="rm"><button type="button" class="x" data-rm-g="${g}" data-k="${esc(k)}" aria-label="Remover ${esc(k)}" title="Remover">×</button></td></tr>`;
+  }).join("");
+  const fech = recolhidos.includes(g), emUso = G.semUso ? `${itens.length} itens` : `${itens.filter((x) => E[g][G.chave(x)].ok).length} de ${itens.length} em uso`;
+  return `<section class="cartao${fech ? " fechado" : ""}" data-grupo="${g}">
+    <div class="est-barra"><h3 style="flex:1"><button type="button" class="rec" data-rec="${g}" aria-expanded="${!fech}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>${G.tit} <span class="nota">${emUso}</span></button></h3>${G.busca ? '<input type="text" id="e-busca" placeholder="Filtrar: PQ, ETD 34…">' : ""}
+      ${G.semUso ? "" : `${G.semTodos ? "" : `<button type="button" class="bt min" data-tudo="${g}">Todos</button>`}<button type="button" class="bt min" data-nada="${g}">Nenhum</button>`}
+      <button type="button" class="bt min" data-abre="${g}">+ Adicionar</button></div>
+    <div class="corpo"${fech ? " hidden" : ""}>
+    <form class="novo" data-novo="${g}" hidden>${G.campos.map(campoNovo).join("")}<label>Código Zagonel (opcional)<input data-n="cod" type="text"></label>
+      <div class="acoes larga"><button type="submit" class="bt pri">Adicionar</button><button type="button" class="bt" data-fecha="${g}">Cancelar</button><span class="nota" data-erro></span></div></form>
+    ${g === "tiw" ? '<p class="nota">TIW segue a faixa de AWG marcada.</p>' : ""}
+    <div class="scroll"><table class="stack"><thead><tr>${G.semUso ? "" : "<th>Usa</th>"}${G.cols.map(([t, , num]) => `<th ${num ? 'class="num"' : ""}>${t}</th>`).join("")}<th>Código Zagonel</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>
+    ${nOc ? `<p class="nota">${nOc} removido${nOc > 1 ? "s" : ""} do catálogo · <button type="button" class="bt min" data-restaura="${g}">Restaurar</button></p>` : ""}
+    </div>
+  </section>`;
+}
+const K_REC = "zg-mag-recolhidos";
+let recolhidos = ler(K_REC) || [];
+function desenhaEstoque() {
+  const q = $("#e-busca") ? $("#e-busca").value : "";
+  $("#est-grade").innerHTML = Object.keys(GRUPOS).map(cartaoEstoque).join("");
+  $("#e-busca").value = q; filtraNucleos(); avisoEstoque();
+}
+function filtraNucleos() { const q = $("#e-busca").value.trim().toLowerCase(); document.querySelectorAll('[data-grupo="nucleos"] tbody tr').forEach((tr) => { tr.hidden = q && !tr.dataset.nome.includes(q); }); }
+function salvaEstoque(recarregaMotor) {
+  E.configurado = true; grava(K_EST, E);
+  if (recarregaMotor) { motor("...", "Atualizando o motor…"); $("#b-calc").disabled = true; carregaQuadro(); } else desenhaEstoque();
+}
+$("#v-estoque").addEventListener("input", (e) => { if (e.target.id === "e-busca") filtraNucleos(); });
+$("#v-estoque").addEventListener("change", (e) => {
+  const t = e.target; if (!t.dataset.g || !E) return;
+  const it = E[t.dataset.g][t.dataset.k];
+  if (t.dataset.cod !== undefined) it.cod = t.value.trim(); else { it.ok = t.checked; t.closest("tr").classList.toggle("off", !t.checked); const c = t.closest(".cartao"), cx = [...c.querySelectorAll("tbody input[type=checkbox]")]; c.querySelector(".rec .nota").textContent = `${cx.filter((x) => x.checked).length} de ${cx.length} em uso`; }
+  E.configurado = true; grava(K_EST, E); avisoEstoque();
+});
+$("#v-estoque").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b || !E) return;
+  const d = b.dataset;
+  if (d.tudo || d.nada) {
+    const g = d.tudo || d.nada;
+    const ks = g === "nucleos" ? [...document.querySelectorAll('[data-grupo="nucleos"] tbody tr:not([hidden]) input[type=checkbox]')].map((i) => i.dataset.k) : Object.keys(E[g]);
+    ks.forEach((k) => (E[g][k].ok = !!d.tudo)); salvaEstoque();
+  } else if (d.abre) { const f = $(`[data-novo="${d.abre}"]`); f.hidden = false; f.querySelector("input,select").focus(); }
+  else if (d.fecha) $(`[data-novo="${d.fecha}"]`).hidden = true;
+  else if (d.rec) {
+    const c = b.closest(".cartao"), fecha = !c.classList.contains("fechado");
+    c.classList.toggle("fechado", fecha); c.querySelector(".corpo").hidden = fecha; b.setAttribute("aria-expanded", !fecha);
+    recolhidos = fecha ? [...new Set([...recolhidos, d.rec])] : recolhidos.filter((x) => x !== d.rec); grava(K_REC, recolhidos);
+  }
+  else if (d.restaura) { E.ocultos[d.restaura] = []; salvaEstoque(); }
+  else if (d.rmG) {
+    const g = d.rmG, k = d.k, i = extraDe(g, k);
+    if (i >= 0) { E.extras[listaExtra(g)].splice(i, 1); delete E[g][k]; salvaEstoque(true); }
+    else { E[g][k].ok = false; (E.ocultos[g] = E.ocultos[g] || []).push(k); salvaEstoque(); }
+  }
+});
+$("#v-estoque").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, g = f.dataset.novo, v = {};
+  f.querySelectorAll("[data-n]").forEach((el) => { v[el.dataset.n] = el.type === "number" ? (el.value === "" ? NaN : +el.value) : el.value.trim(); });
+  const erro = (t) => (f.querySelector("[data-erro]").textContent = t);
+  if (v.d > 0 && v.dout > 0 && v.dout < v.d) return erro("Ø externo menor que o do cobre.");
+  const r = GRUPOS[g].novo(v);
+  if (typeof r === "string") return erro(r);
+  if (GRUPOS[g].lista().some((x) => GRUPOS[g].chave(x) === r.chave)) return erro("Já existe um item com esse nome.");
+  E.extras[r.lista].push(r.item);
+  E[g][r.chave] = { ok: true, cod: v.cod || "" };
+  salvaEstoque(true);
+});
+$("#e-exportar").onclick = () => baixa("estoque-magneticos-zagonel.json", JSON.stringify({ ...E, _gerado: new Date().toLocaleString("pt-BR") }, null, 1));
+$("#e-importar").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const o = JSON.parse(await f.text()); if (!o.nucleos) throw 0; E = o; completaEstoque(); salvaEstoque(true); } catch (x) { $("#e-aviso").textContent = "Arquivo de estoque inválido."; } e.target.value = ""; };
+
+// ---------- entradas ----------
+const CAMPOS = [["i-codigo", "info", "codigo"], ["i-rev", "info", "rev"], ["i-nome", "info", "nome"], ["i-cliente", "info", "cliente"], ["i-projetista", "info", "projetista"],
+  ["op-f", "op", "f", 1], ["op-L", "op", "L", 1], ["op-fluxo", "op", "fluxo"], ["op-V", "op", "V", 1], ["op-formaV", "op", "formaV"], ["op-T", "op", "T", 1], ["op-Tcore", "op", "Tcore", 1], ["op-NH", "op", "NH", 1],
+  ["tgt-Bmax", "tgt", "Bmax", 1], ["tgt-J", "tgt", "J", 1], ["tgt-dT", "tgt", "dT", 1], ["tgt-gapMax", "tgt", "gapMax", 1], ["tgt-Llk", "tgt", "Llk", 1], ["tgt-LlkReq", "tgt", "LlkReq", 2],
+  ["cons-margin", "cons", "margin", 1], ["cons-ntape", "cons", "ntape", 1], ["cons-ttape", "cons", "ttape", 1], ["cons-nout", "cons", "nout", 1], ["cons-til", "cons", "til", 1], ["cons-kpack", "cons", "kpack", 1], ["cons-fill", "cons", "fill"], ["cons-mode", "cons", "mode"],
+  ["opt-npMax", "opt", "npMax", 1], ["opt-K", "opt", "K", 1], ["opt-tolS", "opt", "tolS", 1], ["opt-tolA", "opt", "tolA", 1],
+  ["w-P", "weights", "P", 1], ["w-L", "weights", "L", 1], ["w-M", "weights", "M", 1], ["w-V", "weights", "V", 1], ["w-A", "weights", "A", 1]];
+function preenche() {
+  for (const k in EXEMPLO) S[k] = Array.isArray(EXEMPLO[k]) ? S[k] || structuredClone(EXEMPLO[k]) : { ...EXEMPLO[k], ...(S[k] || {}) };
+  CAMPOS.forEach(([id, g, k, t]) => { const el = $("#" + id); if (t === 2) el.checked = !!S[g][k]; else el.value = S[g][k] ?? ""; });
+  desenhaEnrs(); mostraTensao(); mostraPesos(); aplicaDicas();
+}
+function mostraPesos() {
+  const ks = ["P", "L", "M", "V", "A"], t = ks.reduce((a, k) => a + (+S.weights[k] || 0), 0);
+  ks.forEach((k) => ($("#o-" + k).textContent = t > 0 ? Math.round(((+S.weights[k] || 0) / t) * 100) + " %" : "—"));
+}
+function mostraTensao() { document.querySelectorAll("[data-tensao]").forEach((l) => (l.hidden = S.op.fluxo !== "tensao")); }
+function desenhaEnrs() {
+  const fs = $("#enrs");
+  fs.querySelectorAll(".enr").forEach((d) => d.remove());
+  const add = $("#add-enr").parentElement;
+  S.wind.forEach((w, i) => {
+    const d = document.createElement("div");
+    d.className = "enr"; d.dataset.i = i;
+    const tipo = (t, nome) => `<label class="lin"><input type="checkbox" data-a="${t}" ${w.allow[t] ? "checked" : ""}> ${nome}</label>`;
+    d.innerHTML = `<div class="cab"><b>${i === 0 ? "Enrolamento 1 (referência)" : "Enrolamento " + (i + 1)}</b>${i ? `<button type="button" class="bt min" data-rm>Remover</button>` : ""}</div>
+      <label>Nome<input type="text" id="w${i}-name" data-k="name" value="${esc(w.name)}"></label>
+      ${S.wind.length > 1 ? `<label>Espiras (relação)<input type="number" id="w${i}-N" data-k="N" step="any" value="${esc(w.N)}"></label>` : ""}
+      <label>Ipk (A)<input type="number" id="w${i}-ipk" data-k="ipk" step="any" value="${esc(w.ipk)}"></label>
+      <label>Irms (A)<input type="number" id="w${i}-irms" data-k="irms" step="any" value="${esc(w.irms)}"></label>
+      <label class="dupla">Forma da corrente<select id="w${i}-forma" data-k="forma">${Object.entries(FORMAS).map(([v, t]) => `<option value="${v}" ${w.forma === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
+      <label>Pino início<input type="text" id="w${i}-pIni" data-k="pIni" value="${esc(w.pIni)}"></label>
+      <label>Pino fim<input type="text" id="w${i}-pFim" data-k="pFim" value="${esc(w.pFim)}"></label>
+      <div class="fios"><span style="font-size:13px;color:var(--mut)">Fios permitidos</span>${tipo("E", "esmaltado")}${tipo("T", "TIW")}${tipo("L", "litz")}${tipo("F", "folha")}</div>`;
+    fs.insertBefore(d, add);
+  });
+  aplicaDicas($("#enrs"));
+}
+$("#form").addEventListener("input", (e) => {
+  const t = e.target, enr = t.closest(".enr");
+  if (enr) { const w = S.wind[+enr.dataset.i]; if (t.dataset.a) w.allow[t.dataset.a] = t.checked ? 1 : 0; else if (t.dataset.k) w[t.dataset.k] = t.type === "number" ? +t.value : t.value; }
+  else { const c = CAMPOS.find((x) => x[0] === t.id); if (c) S[c[1]][c[2]] = c[3] === 2 ? t.checked : c[3] ? +t.value : t.value; if (t.id === "op-fluxo") mostraTensao(); if (t.id.startsWith("w-")) mostraPesos(); }
+  grava(K_PROJ, S);
+  if (R) $("#st").textContent = "Entradas mudaram: recalcule.";
+});
+$("#form").addEventListener("change", (e) => e.target.dispatchEvent(new Event("input", { bubbles: true })));
+$("#enrs").addEventListener("click", (e) => { if (e.target.dataset.rm !== undefined) { S.wind.splice(+e.target.closest(".enr").dataset.i, 1); grava(K_PROJ, S); desenhaEnrs(); } });
+$("#add-enr").onclick = () => { S.wind.push({ name: "S" + S.wind.length, N: 1, ipk: 0, irms: 0, forma: S.wind[0].forma, allow: { E: 1 }, pIni: "", pFim: "" }); if (S.wind.length === 2) S.wind[0].N = S.wind[0].N || 1; grava(K_PROJ, S); desenhaEnrs(); };
+$("#b-exemplo").onclick = () => { S = structuredClone(EXEMPLO); grava(K_PROJ, S); preenche(); };
+
+function entradas() {
+  const awgs = usados("awg").map(Number).sort((a, b) => a - b), tab = CAT.fios.round.map((w) => w.awg);
+  return {
+    info: { ...S.info, obs: "Gerado pela página de magnéticos da Zagonel." },
+    op: { ...S.op }, wind: S.wind.map((w) => ({ ...w })), tgt: { ...S.tgt }, cons: { ...S.cons }, weights: { ...S.weights },
+    opt: { ...S.opt, awgMin: Math.min(...tab), awgMax: Math.max(...tab), awgs, litzSel: usados("litz"), foils: usados("folhas").map(Number) },
+    coreSel: usados("nucleos"), matSel: usados("materiais"), extras: E.extras,
+  };
+}
+function confere() {
+  if (!usados("nucleos").length) return "Nenhum núcleo marcado no estoque.";
+  if (!usados("materiais").length) return "Nenhum material marcado no estoque.";
+  if (!usados("awg").length && S.wind.some((w) => w.allow.E && !w.allow.L && !w.allow.F && !w.allow.T)) return "Nenhum AWG marcado no estoque.";
+  for (const w of S.wind) { if (!(w.ipk > 0) || !(w.irms > 0)) return `${w.name}: informe Ipk e Irms maiores que zero.`; if (w.irms > w.ipk) return `${w.name}: Irms não pode passar de Ipk.`; if (!/^[^\s/,]+$/.test(w.name)) return "Nome de enrolamento sem espaço, barra ou vírgula."; }
+  if (!(S.op.f > 0)) return "Informe a frequência.";
+  if (S.op.fluxo === "corrente" && !(S.op.L > 0)) return "Com fluxo por corrente, L precisa ser maior que zero.";
+  return "";
+}
+
+// ---------- cálculo ----------
+let t0 = 0, relogio = null;
+async function calcula() {
+  const erro = confere();
+  if (erro) { $("#st").textContent = erro; return; }
+  $("#b-calc").disabled = true; $("#b-parar").hidden = false; $("#carga").hidden = false; $("#res").classList.add("ocupado");
+  $("#res").insertAdjacentHTML("afterbegin", `<div class="carga-res" id="carga-res" role="status"><span id="carga-txt">Calculando…</span><div class="carga"><i></i></div></div>`);
+  t0 = Date.now(); relogio = setInterval(() => { const t = `Calculando… ${Math.round((Date.now() - t0) / 1000)} s`; $("#st").textContent = t; const c = $("#carga-txt"); if (c) c.textContent = t; }, 500);
+  try {
+    const r = await pede("otimizar", { entradas: entradas(), opcoes: { max: 40 } });
+    if (!r.ok) { $("#st").textContent = "Motor: " + r.erro; R = null; desenhaRes(); return; }
+    R = r; sel = 0; todos = false;
+    $("#st").textContent = r.proximos ? `Nenhum projeto viável; ${r.projetos.length} quase viáveis (só ΔT ou dispersão fora).` : `${r.viaveis} projetos viáveis, ${nf(r.tempo_s, 1)} s.`;
+    desenhaRes(); desenhaFolha();
+    if (AUTOTESTE) autoteste();
+  } catch (x) { $("#st").textContent = "Cálculo interrompido."; }
+  finally { clearInterval(relogio); $("#b-calc").disabled = !pronto; $("#b-parar").hidden = true; $("#carga").hidden = true; $("#res").classList.remove("ocupado"); const cr = $("#carga-res"); if (cr) cr.remove(); }
+}
+$("#b-calc").onclick = calcula;
+$("#b-parar").onclick = () => { pend.forEach((p) => p.falha(new Error("parado"))); pend.clear(); $("#b-calc").disabled = true; $("#st").textContent = "Parado. Recarregando o motor…"; carregaQuadro(); };
+
+const cod = (g, k) => (E && E[g] && E[g][k] && E[g][k].cod) || "";
+function codFio(f) { return f.tipo === "round" ? cod("awg", String(f.awg)) : f.tipo === "litz" ? cod("litz", f.nome) : f.tipo === "tiw" ? cod("tiw", f.nome) : cod("folhas", String(f.t_mm)); }
+function nomeFio(f) { const p = f.npar > 1 ? f.npar + " × " : ""; return f.tipo === "round" ? `${p}AWG ${f.awg}` : f.tipo === "foil" ? `folha ${nf(f.t_mm, 2)} mm` : `${p}${f.nome}`; }
+const resumoFios = (m) => m.fios.map(nomeFio).join(" / ");
+
+function desenhaRes() {
+  const box = $("#res");
+  if (!R || !R.projetos.length) { box.innerHTML = `<div class="vazio">${R ? "Nenhum projeto viável. Veja os descartes e afrouxe um limite ou amplie o estoque." + descartes() : "Calcule para ver os projetos."}</div>`; return; }
+  const P = R.projetos, p = P[sel], m = p.magnetico, vis = todos ? P : P.slice(0, 10);
+  box.innerHTML = `
+    <div class="achado">
+      <h2>${esc(m.nucleo)} em ${esc(m.material)}, ${esc(m.N.join(" : "))} espiras de ${esc(resumoFios(m))}</h2>
+      <p class="sub">${sel === 0 ? (R.proximos ? "Mais próximo de viável" : "Melhor nota") : "Projeto " + (sel + 1)} entre ${R.proximos ? P.length + " quase viáveis" : R.viaveis + " viáveis"} · nota ${nf(p.nota, 3)}</p>
+    </div>
+    <section class="bloco">
+      <div class="bloco-cab"><h3>Projetos</h3><span class="nota">clique numa linha para ver o relatório</span></div>
+      <div class="scroll"><table class="tab-p"><thead><tr><th class="num">#</th><th>Núcleo</th><th>Material</th><th class="num">N</th><th>Fio</th><th class="num">Pcu W</th><th class="num">Pnúcleo W</th><th class="num">Total W</th><th class="num">ΔT °C</th><th class="num">Bpk mT</th><th class="num">Nota</th></tr></thead><tbody>
+      ${vis.map((q, i) => { const g = q.magnetico; return `<tr data-i="${i}" tabindex="0" aria-selected="${i === sel}"><td class="num">${i + 1}</td><td>${esc(g.nucleo)}</td><td>${esc(g.material)}</td><td class="num">${esc(g.N.join(":"))}</td><td>${esc(resumoFios(g))}</td><td class="num">${nw(q.Pcu_W)}</td><td class="num">${nw(q.Pnucleo_W)}</td><td class="num"><b>${nw(q.Ptot_W)}</b></td><td class="num ${q.dT_C > S.tgt.dT ? "q" : ""}">${nf(q.dT_C, 0)}</td><td class="num">${nf((q.Bpk_T || 0) * 1000, 0)}</td><td class="num">${nf(q.nota, 3)}</td></tr>`; }).join("")}
+      </tbody></table></div>
+      ${P.length > 10 ? `<div><button type="button" class="bt min" id="b-todos">${todos ? "Mostrar só os 10 primeiros" : "Mostrar os " + P.length}</button></div>` : ""}
+    </section>
+    ${relatorioHTML(p)}
+    ${descartes()}`;
+  box.querySelectorAll(".tab-p tbody tr").forEach((tr) => { const vai = () => { sel = +tr.dataset.i; desenhaRes(); desenhaFolha(); }; tr.onclick = vai; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vai(); } }; });
+  const bt = $("#b-todos"); if (bt) bt.onclick = () => { todos = !todos; desenhaRes(); };
+  $("#b-folha").onclick = () => abreVista("folha");
+  $("#b-csv").onclick = csv;
+}
+// relatório de produção do projeto escolhido, na própria página (seções na ordem do relatório do Inductor_Design)
+function relatorioHTML(p) {
+  const m = p.magnetico, core = CAT.nucleos.find((c) => c.nome === m.nucleo) || {}, mat = CAT.materiais.find((x) => x.nome === m.material) || {}, C = S.cons, op = S.op;
+  const kv = (rows) => `<table class="kv"><tbody>${rows.filter(Boolean).map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>`;
+  const codN = cod("nucleos", m.nucleo), codM = cod("materiais", m.material);
+  // sequência: arranjo "P/2 · S · P/2" → passos do carretel para fora
+  const toks = String(m.arranjo || "").split(/\s*·\s*/).filter(Boolean).map((t) => { const [nome, k] = t.split("/"); return { nome, k: +k || 1, i: p.enrolamentos.findIndex((w) => w.nome === nome) }; });
+  const parte = toks.map((t, j) => toks.slice(0, j + 1).filter((x) => x.nome === t.nome).length);
+  const fita = C.ntape > 0 ? `<li class="fita">fita: ${C.ntape}× ${nf(C.ttape, 2)} mm</li>` : "";
+  const seq = toks.map((t, j) => { const w = p.enrolamentos[t.i] || {}, f = m.fios[t.i]; const nP = t.k > 1 ? Math.round((w.N || 0) / t.k) : w.N;
+    return `<li><b>${esc(t.nome)}${t.k > 1 ? ` (parte ${parte[j]}/${t.k})` : ""}</b>: ${t.k > 1 ? "≈ " : ""}${esc(nP)} esp. de ${esc(f ? nomeFio(f) : "—")}${S.wind[t.i] && (S.wind[t.i].pIni || S.wind[t.i].pFim) && t.k === 1 ? ` · pinos ${esc(S.wind[t.i].pIni || "?")} → ${esc(S.wind[t.i].pFim || "?")}` : ""}</li>${j < toks.length - 1 ? fita : ""}`; }).join("");
+  const nFita = C.ntape * Math.max(0, toks.length - 1) + C.nout;
+  const fios = p.enrolamentos.map((w, i) => { const f = m.fios[i], c = codFio(f); return `<tr><td>Fio ${esc(w.nome)}</td><td>${esc(nomeFio(f))}${c ? ` <span class="nota">${esc(c)}</span>` : ""}</td><td class="num">${nf(w.comprimento_m, 2)} m</td></tr>`; }).join("");
+  const avisos = p.motivos.length || p.alertas.length ? `<ul class="avisos">${p.motivos.map((t) => `<li class="r">${esc(t)}</li>`).join("")}${p.alertas.map((t) => `<li class="a">${esc(t)}</li>`).join("")}</ul>` : "";
+  return `<section class="bloco rel">
+    <div class="bloco-cab"><h3>Relatório do projeto ${sel + 1}</h3><span class="acoes"><button type="button" class="bt pri" id="b-folha">Folha de especificação</button><button type="button" class="bt min" id="b-csv">Lista em CSV</button></span></div>
+    ${avisos}
+    <div class="rel-g">
+      <div class="rel-s larga"><h4>1. Núcleo, entreferro e ponto de operação</h4>${kv([
+        ["Núcleo / material", `${esc(m.nucleo)} / ${esc(m.material)}${codN || codM ? ` <span class="nota">${esc([codN, codM].filter(Boolean).join(" · "))}</span>` : ""}`],
+        [`Indutância (${esc(S.wind[0].name)})`, `${nf(op.L, 1)} µH`],
+        ["AL resultante", `${nf(p.AL_nH, 0)} nH/esp²`],
+        ["Entreferro (perna central)", p.entreferro_mm === null ? "sem entreferro" : nf(p.entreferro_mm, 2) + " mm"],
+        ["B pico / ΔB", `${nf((p.Bpk_T || 0) * 1000, 0)} / ${nf((p.dB_T || 0) * 1000, 0)} mT <span class="nota">máx. ${nf(S.tgt.Bmax * 1000, 0)}, Bsat ${nf(mat.Bsat_T, 2)} T</span>`],
+        ["Carretel útil (b × h)", `${nf(core.b_mm, 1)} × ${nf(core.h_mm, 2)} mm, margem ${nf(C.margin, 1)} mm`],
+        ["Frequência / T cobre / T núcleo", `${nf(op.f, 1)} kHz / ${nf(op.T, 0)} / ${nf(op.Tcore, 0)} °C`],
+        ["Perdas cobre + núcleo", `${nw(p.Pcu_W)} + ${nw(p.Pnucleo_W)} = <b>${nw(p.Ptot_W)} W</b>`],
+        ["Elevação de temperatura", `${nf(p.dT_C, 0)} °C (estimada)`],
+        p.enrolamentos.length > 1 ? ["Dispersão estimada", p.Llk_uH === null ? "—" : `${nf(p.Llk_uH, 2)} µH (${nf(p.Llk_pct, 2)} % de L)`] : null,
+        ["Altura da janela usada", `${nf((p.ocupacao || 0) * 100, 0)} %`],
+        p.placa_mm ? ["Ocupação X × Y × Z", `${nf(p.placa_mm.x, 1)} × ${nf(p.placa_mm.y, 1)} × ${nf(p.placa_mm.z, 1)} mm, ${nf(p.volume_cm3, 1)} cm³${p.placa_mm.estimado ? " (estimada)" : ""}`] : ["Volume montado", `${nf(p.volume_cm3, 1)} cm³`],
+      ])}</div>
+      <div class="rel-s larga"><h4>2. Corte da janela</h4><div class="papel corte">${corteSVG(p)}</div>${legendaCorte(p)}</div>
+      <div class="rel-s larga"><h4>3. Enrolamentos</h4>
+        <div class="scroll"><table class="stack"><thead><tr><th>Enrol.</th><th class="num">N</th><th>Fio</th><th class="num">Irms A</th><th class="num">J A/mm²</th><th class="num">Rdc mΩ</th><th class="num">Fr</th><th class="num">Camadas</th><th class="num">Fio m</th><th class="num">Pcu W</th></tr></thead><tbody>
+        ${p.enrolamentos.map((w, i) => `<tr><td data-l="Enrol.">${esc(w.nome)}</td><td class="num" data-l="N">${esc(w.N)}</td><td data-l="Fio">${esc(nomeFio(m.fios[i]))}</td><td class="num" data-l="Irms A">${nf(w.Irms_A, 2)}</td><td class="num" data-l="J A/mm²">${nf(w.J_A_mm2, 1)}</td><td class="num" data-l="Rdc mΩ">${nf(w.Rdc_mohm, 0)}</td><td class="num" data-l="Fr">${nf(w.Fr, 2)}</td><td class="num" data-l="Camadas">${esc(w.camadas ?? "—")}</td><td class="num" data-l="Fio m">${nf(w.comprimento_m, 2)}</td><td class="num" data-l="Pcu W">${nw(w.Pcu_W)}</td></tr>`).join("")}
+        </tbody></table></div></div>
+      <div class="rel-s"><h4>4. Esquema elétrico</h4><div class="papel">${esquemaSVG(p)}</div></div>
+      <div class="rel-s"><h4>5. Sequência de bobinagem</h4><p class="nota">Do carretel para fora.</p><ol class="seq">${seq}${C.nout > 0 ? `<li class="fita">acabamento: ${C.nout}× fita ${nf(C.ttape, 2)} mm</li>` : ""}</ol></div>
+      <div class="rel-s larga"><h4>6. Materiais</h4><div class="scroll"><table class="kv mat"><tbody>
+        <tr><td>Núcleo</td><td>${esc(m.nucleo)} em ${esc(m.material)}, 1 par${p.entreferro_mm ? `, entreferro ${nf(p.entreferro_mm, 2)} mm` : ""}${codN ? ` <span class="nota">${esc(codN)}</span>` : ""}</td><td class="num">1</td></tr>
+        <tr><td>Carretel</td><td>para ${esc(m.nucleo)}</td><td class="num">1</td></tr>
+        ${fios}
+        ${nFita ? `<tr><td>Fita</td><td>poliéster ${nf(core.b_mm, 1)} mm de largura, ${nf(C.ttape, 2)} mm: ${C.ntape} volta(s) entre passos, ${C.nout} de acabamento</td><td class="num">${nFita} volta(s)</td></tr>` : ""}
+      </tbody></table></div><p class="nota">Comprimento enrolado, sem sobra para terminação.</p></div>
+    </div>
+  </section>`;
+}
+function descartes() {
+  if (!R || !R.descartes) return "";
+  const d = Object.entries(R.descartes).sort((a, b) => b[1] - a[1]);
+  if (!d.length) return "";
+  return `<details><summary>Combinações descartadas e por quê</summary><div class="scroll"><table><tbody>${d.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${nf(v, 0)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+
+// ---------- corte da janela: núcleo inteiro à esquerda, meia janela ampliada à direita com cada espira ----------
+// A API devolve camadas por enrolamento, não por passo: as espiras por camada são refeitas aqui com a mesma regra
+// (largura útil × empacotamento ÷ Ø externo × paralelos) e conferidas contra as camadas do motor.
+const COR_ENR = ["#c8572a", "#009a42", "#d99a1e", "#546e7a", "#8e44ad", "#1e88e5"];
+function passosCorte(p) {
+  const m = p.magnetico, core = CAT.nucleos.find((c) => c.nome === m.nucleo) || { b_mm: 10, h_mm: 5 }, C = S.cons;
+  const larg = Math.max(0.1, core.b_mm - 2 * (C.margin || 0)), kp = C.kpack || 0.95;
+  const fioD = (f) => { // Ø externo e Ø do cobre (mm) de um condutor
+    if (f.tipo === "round") { const w = CAT.fios.round.find((x) => x.awg === f.awg) || {}; return { d: w.dext_mm || 0.5, cu: w.dcu_mm || 0.45 }; }
+    if (f.tipo === "foil") return { d: f.t_mm + (C.tfoil || 0), cu: f.t_mm };
+    const w = (CAT.fios[f.tipo] || []).find((x) => x.nome === f.nome) || {};
+    return { d: w.dext_mm || 0.5, cu: f.tipo === "litz" ? (w.dext_mm || 0.5) * 0.85 : w.dcu_mm || 0.4 };
+  };
+  const toks = String(m.arranjo || "").split(/\s*·\s*/).filter(Boolean).map((t) => { const [nome, k] = t.split("/"); return { nome, k: +k || 1, w: p.enrolamentos.findIndex((x) => x.nome === nome) }; });
+  if (!toks.length) p.enrolamentos.forEach((x, w) => toks.push({ nome: x.nome, k: 1, w }));
+  const resto = {}; // espiras ainda não colocadas de cada enrolamento
+  toks.forEach((t) => (resto[t.w] = p.enrolamentos[t.w].N));
+  const faltam = {}; toks.forEach((t) => (faltam[t.w] = (faltam[t.w] || 0) + 1));
+  const passos = toks.map((t) => {
+    const f = m.fios[t.w], D = fioD(f), foil = f.tipo === "foil", np = foil ? 1 : f.npar || 1;
+    const T = Math.round(resto[t.w] / faltam[t.w]); resto[t.w] -= T; faltam[t.w]--;
+    const tpl = foil ? 1 : Math.max(1, Math.floor((larg * kp) / (np * D.d)));
+    const camadas = []; for (let r = T; r > 0; r -= tpl) camadas.push(Math.min(tpl, r));
+    return { ...t, T, f, D, np, foil, tpl, camadas };
+  });
+  // confere com o motor: total de camadas por enrolamento
+  const confere = p.enrolamentos.every((w, i) => w.camadas == null || passos.filter((s) => s.w === i).reduce((a, s) => a + s.camadas.length, 0) === w.camadas);
+  return { core, larg, passos, confere };
+}
+function corteSVG(p) {
+  const { core, passos } = passosCorte(p), C = S.cons, b = core.b_mm, h = core.h_mm, mg = C.margin || 0;
+  const fita = (C.ttape || 0.05) * (C.ntape || 0), fitaFim = (C.ttape || 0.05) * (C.nout || 0);
+  const altura = passos.reduce((a, s, i) => a + s.camadas.length * s.D.d + (i < passos.length - 1 ? fita : fitaFim), 0);
+  const gap = p.entreferro_mm;
+  // ---- direita: meia janela ampliada (perna central embaixo, camadas crescem para cima)
+  const RX = 250, RW = 500, RY = 8, RH = 270, fl = 0.06 * b, tubo = 0.1 * h, folga = Math.max(0.12 * h, altura - h + 0.1 * h);
+  const bw = b + 2 * fl, hw = h + tubo + folga, s = Math.min((RW - 40) / bw, (RH - 50) / hw);
+  const wx = RX + (RW - bw * s) / 2, wyB = RY + RH - 34, wyT = wyB - hw * s; // janela
+  const ux = wx + fl * s, uy0 = wyB - tubo * s; // início da área útil (sobre o tubo do carretel)
+  let o = `<rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" fill="#8d9399"/>
+    <rect x="${wx}" y="${wyT}" width="${bw * s}" height="${hw * s}" fill="#fff"/>
+    <rect x="${wx}" y="${wyT}" width="${fl * s}" height="${hw * s}" fill="#dfe4ea"/><rect x="${wx + (fl + b) * s}" y="${wyT}" width="${fl * s}" height="${hw * s}" fill="#dfe4ea"/>
+    <rect x="${wx}" y="${uy0}" width="${bw * s}" height="${tubo * s}" fill="#dfe4ea"/>
+    <line x1="${ux}" x2="${ux + b * s}" y1="${uy0 - h * s}" y2="${uy0 - h * s}" stroke="#c62828" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+  if (gap) o += `<line x1="${RX + RW / 2}" x2="${RX + RW / 2}" y1="${wyB}" y2="${RY + RH}" stroke="#fff" stroke-width="${Math.max(2, gap * s)}"/><text x="${RX + RW / 2 + 8}" y="${RY + RH - 10}" class="cz">gap ${nf(gap, 2)} mm</text>`;
+  let y = uy0, nCirc = 0;
+  const faixas = []; // altura (mm) de cada passo com a fita, para o núcleo inteiro e os números
+  passos.forEach((st, i) => {
+    const cor = COR_ENR[st.w % COR_ENR.length], d = st.D.d * s, y0 = y;
+    st.camadas.forEach((n) => {
+      const ocup = st.foil ? b - 2 * mg : n * st.np * st.D.d, x0 = ux + mg * s, livre = (b - 2 * mg) * s - ocup * s;
+      if (st.foil) o += `<rect x="${x0}" y="${y - d}" width="${(b - 2 * mg) * s}" height="${Math.max(1, st.D.cu * s)}" fill="${cor}"/>`;
+      else for (let j = 0; j < n; j++) {
+        // "even": espiras distribuídas na largura; senão, encostadas a partir da esquerda
+        const passo = C.fill === "even" && n > 1 ? (livre / (n - 1)) : 0;
+        for (let k = 0; k < st.np; k++) {
+          const cx = x0 + (j * st.np + k + 0.5) * d + j * passo, cy = y - d / 2;
+          if (nCirc++ < 3000) o += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(d / 2 - 0.3).toFixed(2)}" fill="#fff" stroke="${cor}" stroke-width=".8"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${((st.D.cu * s) / 2).toFixed(2)}" fill="${cor}"/>`;
+        }
+      }
+      y -= d;
+    });
+    o += `<rect x="${RX + 10}" y="${y}" width="5" height="${y0 - y}" fill="${cor}"/>`;
+    faixas.push({ cor, mid: (y + y0) / 2, mm: (y0 - y) / s });
+    const tf = (i < passos.length - 1 ? fita : fitaFim) * s;
+    if (tf > 0) { o += `<rect x="${ux}" y="${y - Math.max(1.2, tf)}" width="${b * s}" height="${Math.max(1.2, tf)}" fill="#f6b538"/>`; y -= tf; faixas[i].mm += tf / s; }
+  });
+  // números dos passos: afastados ao menos 12 px, de baixo para cima
+  let ultimo = Infinity;
+  faixas.forEach((f, i) => { const yy = Math.min(f.mid + 4, ultimo - 12); ultimo = yy; o += `<text x="${RX + 22}" y="${yy}" class="cz b">${i + 1}</text>`; });
+  // ---- esquerda: núcleo inteiro (perna central na horizontal, janelas em cima e embaixo)
+  const lc = Math.sqrt(core.Ae_mm2 || 50), t = lc / 2, LX = 8, LW = 220, LH = 270;
+  const cw = bw + 2 * t, ch = 2 * hw + lc + 2 * t, k = Math.min((LW - 16) / cw, (LH - 40) / ch);
+  const cx0 = LX + (LW - cw * k) / 2, cy0 = RY + (LH - 26 - ch * k) / 2, occ = Math.min(h, altura) * k;
+  const jx = cx0 + t * k, jw = bw * k, jtY = cy0 + t * k, jbY = cy0 + (t + hw + lc) * k, legY = jtY + hw * k;
+  o += `<rect x="${LX}" y="${RY}" width="${LW}" height="${LH}" fill="#f4f6f8"/>
+    <rect x="${cx0}" y="${cy0}" width="${cw * k}" height="${ch * k}" fill="#8d9399"/>
+    <rect x="${jx}" y="${jtY}" width="${jw}" height="${hw * k}" fill="#fff"/><rect x="${jx}" y="${jbY}" width="${jw}" height="${hw * k}" fill="#fff"/>
+    <rect x="${jx}" y="${legY - tubo * k}" width="${jw}" height="${tubo * k}" fill="#dfe4ea"/><rect x="${jx}" y="${jbY}" width="${jw}" height="${tubo * k}" fill="#dfe4ea"/>`;
+  // passos empilhados a partir da perna central, nas duas janelas (espelhados)
+  let acc = 0;
+  faixas.forEach((f) => { const hh = Math.min(f.mm, Math.max(0, hw - tubo - acc)) * k;
+    o += `<rect x="${jx + fl * k}" y="${legY - tubo * k - acc * k - hh}" width="${b * k}" height="${hh}" fill="${f.cor}"/><rect x="${jx + fl * k}" y="${jbY + tubo * k + acc * k}" width="${b * k}" height="${hh}" fill="${f.cor}"/>`; acc += f.mm; });
+  if (gap) o += `<line x1="${cx0 + (cw * k) / 2}" x2="${cx0 + (cw * k) / 2}" y1="${legY}" y2="${legY + lc * k}" stroke="#c62828" stroke-width="2"/>`;
+  o += `<text x="${LX + LW / 2}" y="${RY + LH - 10}" text-anchor="middle" class="cz">${esc(core.nome || p.magnetico.nucleo)}${gap ? " · gap " + nf(gap, 2) + " mm" : ""}</text>`;
+  o += `<text x="${RX + RW / 2}" y="${RY + RH + 18}" text-anchor="middle" class="cz">largura útil ${nf(b, 1)} mm · altura útil ${nf(h, 2)} mm (tracejado) · ocupada ${nf(altura, 2)} mm · perna central embaixo</text>`;
+  return `<svg viewBox="0 0 ${RX + RW + 8} ${RY + RH + 26}" class="corte-svg" role="img" aria-label="Corte da janela: núcleo inteiro e meia janela ampliada com cada espira">${o}</svg>`;
+}
+function legendaCorte(p) {
+  const { passos, confere } = passosCorte(p);
+  return `<ul class="leg-corte">${passos.map((st, i) => `<li><i style="background:${COR_ENR[st.w % COR_ENR.length]}"></i><b>${i + 1}. ${esc(st.nome)}${st.k > 1 ? "/" + st.k : ""}</b> ${st.T} esp. · ${esc(nomeFio(st.f))} · ${st.camadas.length} camada${st.camadas.length > 1 ? "s" : ""} [${st.camadas.join("+")}], máx. ${st.tpl}/camada</li>`).join("")}</ul>${confere ? "" : '<p class="nota">Camadas refeitas aqui diferem das do motor; vale a tabela de enrolamentos.</p>'}`;
+}
+
+// ---------- folha de especificação: formulário N4-217 "Datasheet indutores" da Zagonel ----------
+// Campos do formulário que não saem do cálculo são preenchidos no painel ao lado (#painel-f, data-f) e vão para S.folha;
+// a folha só mostra os valores. data-ir liga cada valor da folha ao seu campo no painel.
+const FOLHA_PADRAO = { dataPre: "", prep: "", aprov: "", tolL: 5, fmed: "10k", fitaBobina: true, fitaNucleo: true, fitaCobre: false, corFita: "disp", removerPinos: true, pinosRemover: "", epoxi: false, epoxiNucleo: false, epoxiTopo: false, addPN: true,
+  hipot: [["PRI TO CORE / PRI – núcleo", "AC 1.0kV/5mA/3S"], ["", ""], ["", ""]] };
+const vz = (v) => v === "" || v === null || v === undefined;
+// data guardada como aaaa-mm-dd (valor do calendário); arquivos antigos podem ter dd/mm/aaaa
+const dataISO = (v) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v || ""); return m ? `${m[3]}-${m[2]}-${m[1]}` : v || ""; };
+const dataBR = (v) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : v || ""; };
+const marca = (on, k, rot) => `<span class="fc" data-ir="${k}"><span class="mk">${on ? "X" : ""}</span>${rot}</span>`;
+const chk = (k, rot) => marca(S.folha[k], k, rot);
+const radio = (k, v, rot) => marca(S.folha[k] === v, k, rot);
+const valor = (k, v, precisa = true, cls = "") => `<span class="fv ${cls}${precisa && vz(v) ? " falta" : ""}" data-ir="${k}">${esc(v ?? "")}</span>`;
+function faltam() {
+  const F = S.folha, I = S.info, l = [];
+  if (vz(I.codigo)) l.push("PN Zagonel");
+  if (vz(I.rev)) l.push("revisão");
+  R.projetos[sel].enrolamentos.forEach((w, i) => { const wd = S.wind[i] || {}; if (vz(wd.pIni) || vz(wd.pFim)) l.push("pinos de " + w.nome); });
+  if (vz(F.dataPre)) l.push("data");
+  if (vz(F.prep || I.projetista)) l.push("preparado por");
+  if (vz(F.aprov)) l.push("aprovado por");
+  if (F.removerPinos && vz(F.pinosRemover)) l.push("pinos a remover");
+  return l;
+}
+const textoFalta = () => { const l = faltam(); return l.length ? `Falta: ${l.join(", ")}.` : "Tudo preenchido."; };
+function desenhaPainel(p) {
+  const F = S.folha, I = S.info;
+  const txt = (k, rot, ph = "") => `<label>${rot}<input type="text" data-f="${k}" data-ir="${k}" value="${esc(F[k] ?? "")}" placeholder="${esc(ph)}"></label>`;
+  const sim = (k, rot, cls = "larga") => `<label class="lin ${cls}"><input type="checkbox" data-f="${k}" data-ir="${k}" ${F[k] ? "checked" : ""}> ${rot}</label>`;
+  const lista = (k, rot, ops) => `<label>${rot}<select data-f="${k}" data-ir="${k}">${ops.map(([v, t]) => `<option value="${v}"${F[k] === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
+  const proj = (id, rot, v, ir = id) => `<button type="button" class="pf-proj" data-ir="${ir}" data-campo="${id}"><span>${rot}</span><b${vz(v) ? ' class="falta"' : ""}>${esc(vz(v) ? "falta" : v)}</b></button>`;
+  $("#painel-f").innerHTML = `
+  <div class="pf-cab"><b>Dados da folha</b><span class="nota" id="pf-falta" role="status">${esc(textoFalta())}</span></div>
+  <fieldset><legend>Do projeto</legend>
+    <div class="larga pf-lista">${proj("i-codigo", "PN Zagonel", I.codigo)}${proj("i-rev", "Revisão", I.rev)}${proj("i-nome", "Descrição", I.nome || "automática")}
+      ${p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}; return proj("", "Pinos " + esc(w.nome), vz(wd.pIni) || vz(wd.pFim) ? "" : `${wd.pIni} - ${wd.pFim}`, "pinos" + i); }).join("")}</div>
+    <p class="nota larga">Estes vêm da aba Projeto; clique para editar lá.</p></fieldset>
+  <fieldset><legend>Preenchimento</legend>
+    <label>Data<input type="date" data-f="dataPre" data-ir="dataPre" value="${esc(dataISO(F.dataPre))}"></label>${txt("prep", "Preparado por", I.projetista || "nome")}<label class="larga">Aprovado por<input type="text" data-f="aprov" data-ir="aprov" value="${esc(F.aprov)}" placeholder="nome"></label></fieldset>
+  <fieldset><legend>Enrolamentos</legend>
+    ${p.enrolamentos.map((w, i) => `<div class="larga pf-enr"><b>${esc(w.nome)}</b>${sim("fita" + i, "Fita", "")}${sim("tuboI" + i, "Tubo no início", "")}${sim("tuboF" + i, "Tubo no fim", "")}</div>`).join("")}</fieldset>
+  <fieldset><legend>Fitas</legend>
+    ${sim("fitaBobina", "Fita na bobina")}${sim("fitaNucleo", "Fita no ferrite")}${sim("fitaCobre", "Fita de cobre no núcleo")}
+    ${lista("corFita", "Cor da fita", [["amarelo", "Amarelo"], ["azul", "Azul"], ["disp", "Disponível"]])}</fieldset>
+  <fieldset><legend>Descrições importantes</legend>
+    ${sim("removerPinos", "Remover pinos não usados")}<label class="larga">Pinos a remover<input type="text" data-f="pinosRemover" data-ir="pinosRemover" value="${esc(F.pinosRemover)}" placeholder="ex.: 1,2,3"></label>
+    ${sim("epoxi", "Adicionar epóxi")}${sim("epoxiNucleo", "Epóxi entre núcleo e ferrite")}${sim("epoxiTopo", "Epóxi no topo da bobina")}${sim("addPN", "PN Zagonel no indutor")}</fieldset>
+  <fieldset><legend>Teste de indutância</legend>
+    <label>Tolerância de L (%)<input type="number" data-f="tolL" data-ir="tolL" value="${esc(F.tolL)}" step="1" min="0"></label>
+    ${lista("fmed", "Frequência", [["1k", "1 kHz 0,3 V"], ["10k", "10 kHz 0,3 V"], ["100k", "100 kHz 0,3 V"]])}</fieldset>
+  <fieldset><legend>Hi-pot</legend>
+    ${F.hipot.map((h, k) => `<label>Teste ${k + 1}: pinos<input type="text" data-h="${k}" data-c="0" data-ir="h${k}-0" value="${esc(h[0])}" placeholder="ex.: PRI TO CORE"></label><label>Especificação<input type="text" data-h="${k}" data-c="1" data-ir="h${k}-1" value="${esc(h[1])}" placeholder="ex.: AC 1.0kV/5mA/3S"></label>`).join("")}</fieldset>
+  <fieldset><legend>Vistas do carretel</legend><p class="nota larga">Na folha: clique na vista e cole a imagem (Ctrl+V), ou use Anexar.</p></fieldset>`;
+}
+function areaFio(f) { // mm² de cobre do fio inteiro (todos os paralelos)
+  if (f.tipo === "round") { const w = CAT.fios.round.find((x) => x.awg === f.awg); return w ? f.npar * Math.PI * w.dcu_mm ** 2 / 4 : null; }
+  if (f.tipo === "litz") { const w = CAT.fios.litz.find((x) => x.nome === f.nome); return w ? f.npar * w.fios * Math.PI * w.delementar_mm ** 2 / 4 : null; }
+  if (f.tipo === "tiw") { const w = CAT.fios.tiw.find((x) => x.nome === f.nome); return w ? f.npar * Math.PI * w.dcu_mm ** 2 / 4 : null; }
+  return null; // folha: depende da largura do carretel
+}
+const fioForm = (f) => f.tipo === "round" ? `${f.npar} x #${f.awg}awg` : f.tipo === "foil" ? nomeFio(f) : `${f.npar || 1} x ${f.nome}`;
+function cabForm(pag) {
+  if (pag === 1) return `<table class="ft cabf"><tbody>
+    <tr><td rowspan="2" class="lg"><img src="https://www.zagonel.com.br/images/Logo-Zagonel.svg" alt="Zagonel"></td><td class="c"><b>SISTEMA DE GESTÃO DA QUALIDADE ZAGONEL</b></td><td rowspan="2" class="c"><b>N4 – 217</b><br>Folha 1 de 3</td></tr>
+    <tr><td class="c"><b>FORMULÁRIO/REGISTRO E DESENHOS TÉCNICOS</b></td></tr>
+    <tr><td colspan="3" class="c cinza"><b>DATASHEET INDUTORES</b></td></tr>
+    <tr><td><b>Revisão:</b> 00</td><td><b>Data:</b> 01/12/2021</td><td><b>Doc. Origem:</b> N2-29 – Desenvolvimento Eletrônico</td></tr></tbody></table>`;
+  return `<p class="pcab"><span>N4-09 – Continuação – Execução do Projeto – Revisão 05</span><span>Página <b>${pag}</b> de <b>3</b></span></p>`;
+}
+function esquemaSVG(p) {
+  const n = p.enrolamentos.length, W = 760, H = 230, larg = W / n;
+  let o = `<text x="${W / 2}" y="26" text-anchor="middle" font-size="22">${esc(p.magnetico.nucleo)}</text>`;
+  p.enrolamentos.forEach((w, i) => {
+    const wd = S.wind[i] || {}, cx = larg * i + larg / 2, xb = i === 0 && n > 1 ? cx + 40 : n > 1 ? cx - 40 : cx, lado = i === 0 && n > 1 ? 1 : -1;
+    let d = `M${xb} 70`;
+    for (let k = 0; k < 4; k++) d += ` a 16 14 0 0 ${lado > 0 ? 1 : 0} 0 28`; // bobina: 4 arcos
+    o += `<path d="${d}" fill="none" stroke="#212121" stroke-width="2"/>`;
+    const xp = xb - lado * 60;
+    o += `<path d="M${xp} 60 H${xb} V70 M${xb} 182 V192 H${xp}" fill="none" stroke="#212121" stroke-width="1.5"/>`;
+    o += `<text x="${xp - lado * 6}" y="64" text-anchor="${lado > 0 ? "end" : "start"}" font-size="16">${esc(wd.pIni || "?")}</text><text x="${xp - lado * 6}" y="197" text-anchor="${lado > 0 ? "end" : "start"}" font-size="16">${esc(wd.pFim || "?")}</text>`;
+    o += `<circle cx="${xb - lado * 10}" cy="78" r="4" fill="#212121"/>`; // ponto do lado dos terminais, fora das espiras (que abaulam para o núcleo)
+    o += `<text x="${xp - lado * 6}" y="118" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(w.nome)}, ${esc(w.N)}T</text><text x="${xp - lado * 6}" y="140" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(fioForm(p.magnetico.fios[i]))}</text>`;
+  });
+  if (n > 1) o += `<path d="M${W / n - 6} 70 V182 M${W / n + 6} 70 V182" stroke="#212121" stroke-width="2"/>`;
+  else o += `<path d="M${W / 2 - 44} 70 V182 M${W / 2 - 34} 70 V182" stroke="#212121" stroke-width="2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg esq" role="img" aria-label="Diagrama esquemático dos enrolamentos com pinos e polaridade">${o}</svg>`;
+}
+function camadasSVG(p) {
+  // corte do carretel como no N4-217: flanges dos dois lados, carretel embaixo, enrolamentos empilhados na ordem do arranjo e fita sobre cada um
+  const toks = String(p.magnetico.arranjo || "").split(/\s+/).filter((t) => /[A-Za-z0-9]/.test(t));
+  const W = 760, x0 = 190, x1 = 570, fl = 16, ht = 6, top = 24, bot = 20;
+  const hb = toks.length > 3 ? 28 : 40, fs = hb > 30 ? 20 : 17, ty = Math.round(hb / 2 + fs * 0.35); // camadas mais baixas quando são muitas, para caber na folha
+  const fita = (k) => S.cons.ntape > 0 || k === toks.length - 1;
+  const hEnr = toks.reduce((a, t, k) => a + hb + (fita(k) ? ht + 4 : 4), 0);
+  const H = top + hEnr + hb + bot, yBase = H - bot - hb;
+  let o = `<rect x="${x0 - fl}" y="${top - 8}" width="${fl}" height="${H - bot - top + 8}" fill="#fff" stroke="#000" stroke-width="2"/>
+    <rect x="${x1}" y="${top - 8}" width="${fl}" height="${H - bot - top + 8}" fill="#fff" stroke="#000" stroke-width="2"/>
+    <rect x="${x0}" y="${yBase}" width="${x1 - x0}" height="${hb}" fill="#fff" stroke="#000" stroke-width="2"/>
+    <text x="${(x0 + x1) / 2}" y="${yBase + ty}" text-anchor="middle" font-size="${fs}">BOBBIN</text>`;
+  let y = yBase;
+  toks.forEach((t, k) => {
+    y -= 4 + hb;
+    o += `<rect x="${x0 + 3}" y="${y}" width="${x1 - x0 - 6}" height="${hb}" fill="#fff" stroke="#000" stroke-width="1.5"/>
+      <text x="${(x0 + x1) / 2}" y="${y + ty}" text-anchor="middle" font-size="${fs}">${esc(t.toUpperCase())}</text>`;
+    if (fita(k)) {
+      y -= ht;
+      o += `<rect x="${x0 + 3}" y="${y}" width="${x1 - x0 - 6}" height="${ht}" fill="#f6b538" stroke="#000" stroke-width=".8"/>
+        <path d="M${x1 + fl} ${y + ht / 2} H${x1 + fl + 46}" stroke="#000" stroke-width="2"/><path d="M${x1 + fl + 44} ${y + ht / 2 - 7} L${x1 + fl + 58} ${y + ht / 2} L${x1 + fl + 44} ${y + ht / 2 + 7} Z" fill="#000"/>
+        <text x="${x1 + fl + 66}" y="${y + ht / 2 + 7}" font-size="20">TAPE</text>`;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Winding layer diagram / Diagrama das camadas: carretel embaixo, enrolamentos na ordem do arranjo, fita sobre cada um">${o}</svg>`;
+}
+// vistas do carretel: as do fornecedor, anexadas por núcleo (E.desenhos), ou o desenho de referência do fabricante publicado com o motor
+const VISTAS = [["frente", "Front View:"], ["lado", "Side View:"], ["topo", "Top View:"], ["base", "Bottom View:"]];
+const arqRef = (nome) => MOTOR + "img/nucleos/" + nome.replace(/[^A-Za-z0-9.]+/g, "_").replace(/^_+|_+$/g, "");
+function vistasHTML(nucleo) {
+  const D = (E.desenhos || {})[nucleo] || {}, tem = VISTAS.some(([k]) => D[k]);
+  const celula = ([k, rot]) => `<td class="vista-c" data-vista="${k}" tabindex="0" aria-label="${rot} click and paste an image / clique e cole uma imagem"><b>${rot}</b>
+    ${D[k] ? `<img src="${esc(D[k])}" alt="${rot}"><span class="vz-acoes"><button type="button" class="bt min" data-anexar="${k}">Replace / Trocar</button><button type="button" class="bt min" data-tirar="${k}">Remove / Remover</button></span>`
+      : `<span class="vz-vazio">Ctrl+V<button type="button" class="bt min" data-anexar="${k}">Attach / Anexar</button></span>`}</td>`;
+  const so = tem ? "" : ' class="so-tela"';
+  const grade = `<tr${so}>${celula(VISTAS[0])}${celula(VISTAS[1])}</tr><tr${so}>${celula(VISTAS[2])}${celula(VISTAS[3])}</tr>
+    ${tem ? "" : `<tr class="so-tela"><td colspan="2" class="obs">No supplier views: prints the reference drawing. / Sem vistas do fornecedor: imprime o desenho de referência.</td></tr>`}`;
+  const ref = tem ? "" : `<tr class="ref"><td class="vista-c"><b>Bobbin / Carretel:</b><img src="${esc(arqRef(nucleo))}_carretel.png" alt="Carretel ${esc(nucleo)}" onerror="this.hidden=true"></td><td class="vista-c"><b>Core / Núcleo:</b><img src="${esc(arqRef(nucleo))}_nucleo.png" alt="Núcleo ${esc(nucleo)}" onerror="this.hidden=true"></td></tr>
+    <tr><td colspan="2" class="obs">Reference drawing; check the purchased bobbin. / Desenho de referência; conferir o carretel comprado.</td></tr>`;
+  return grade + ref;
+}
+function guardaVista(k, arquivo) {
+  if (!arquivo || !/^image\//.test(arquivo.type)) return;
+  const nucleo = R.projetos[sel].magnetico.nucleo, img = new Image(), url = URL.createObjectURL(arquivo);
+  img.onload = () => {
+    const f = Math.min(1, 1000 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    E.desenhos = E.desenhos || {}; E.desenhos[nucleo] = { ...(E.desenhos[nucleo] || {}), [k]: c.toDataURL("image/png") };
+    try { localStorage.setItem(K_EST, JSON.stringify(E)); } catch (x) { $("#st").textContent = "Sem espaço no navegador: exporte o estoque e remova vistas antigas."; }
+    desenhaFolha();
+  };
+  img.src = url;
+}
+const seletorVista = document.createElement("input");
+seletorVista.type = "file"; seletorVista.accept = "image/*"; seletorVista.hidden = true; document.body.appendChild(seletorVista);
+seletorVista.onchange = () => { guardaVista(seletorVista.dataset.k, seletorVista.files[0]); seletorVista.value = ""; };
+$("#folha").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.anexar) { seletorVista.dataset.k = t.dataset.anexar; seletorVista.click(); }
+  if (t.dataset.tirar) { const n = R.projetos[sel].magnetico.nucleo; delete E.desenhos[n][t.dataset.tirar]; grava(K_EST, E); desenhaFolha(); }
+});
+addEventListener("paste", (e) => {
+  const cel = document.activeElement && document.activeElement.closest && document.activeElement.closest("[data-vista]");
+  if (!cel) return;
+  const it = [...(e.clipboardData || {}).items || []].find((x) => x.type.startsWith("image/"));
+  if (it) { e.preventDefault(); guardaVista(cel.dataset.vista, it.getAsFile()); }
+});
+function desenhaFolha() {
+  S.folha = { ...FOLHA_PADRAO, ...(S.folha || {}) };
+  const ok = R && R.projetos.length && CAT;
+  $("#painel-f").hidden = !ok;
+  if (!ok) { $("#folha").innerHTML = `<div class="vazio">Calcule e escolha um projeto.</div>`; return; }
+  R.projetos[sel].enrolamentos.forEach((w, i) => { if (S.folha["fita" + i] === undefined) S.folha["fita" + i] = true; });
+  desenhaPainel(R.projetos[sel]);
+  desenhaPaginas();
+}
+function desenhaPaginas() {
+  const box = $("#folha"), p = R.projetos[sel], m = p.magnetico, I = S.info, F = S.folha;
+  const core = CAT.nucleos.find((c) => c.nome === m.nucleo) || {}, mat = CAT.materiais.find((x) => x.nome === m.material) || {};
+  const desc = I.nome || `INDUTOR ${nf(S.op.L, 0)}uH ${m.nucleo}`;
+  const estrut = p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}, f = m.fios[i], a = areaFio(f); return `<tr><td><b>${esc(w.nome)}</b></td><td class="c">${esc(wd.pIni || "")}</td><td class="c">${esc(wd.pFim || "")}</td><td class="c">${esc(fioForm(f))}${codFio(f) ? `<br><small>${esc(codFio(f))}</small>` : ""}</td><td class="c">${a === null ? "" : nf(a, 3)}</td><td class="c">${esc(w.N)}</td>
+    <td>${chk("fita" + i, "Yes / Sim")}</td><td>${chk("tuboI" + i, "Yes / Sim")}</td><td>${chk("tuboF" + i, "Yes / Sim")}</td></tr>`; }).join("");
+  box.innerHTML = `
+  <article class="folha"><div class="pg">
+    ${cabForm(1)}
+    <table class="ft"><tbody>
+      <tr><td><b>Date Completed / Data Preenchimento:</b></td><td>${valor("dataPre", dataBR(F.dataPre))}</td><td><b>Revision / Revisão:</b></td><td class="c">${valor("i-rev", I.rev, true, "n")}</td></tr>
+      <tr><td colspan="2"><b>Prepared by / Preparado por:</b> ${valor("prep", F.prep || I.projetista)}</td><td colspan="2"><b>Approved by / Aprovado por:</b> ${valor("aprov", F.aprov)}</td></tr>
+      <tr><td><b>PN ZAGONEL:</b></td><td colspan="3"><b>Description Zagonel for Inductor:</b></td></tr>
+      <tr><td class="c">${valor("i-codigo", I.codigo)}</td><td colspan="3"><span data-ir="i-nome">${esc(desc)}</span></td></tr></tbody></table>
+    <table class="ft nucleo"><tbody>
+      <tr><td class="c big"><b>CORE TYPE:</b></td><td class="c">${esc(m.nucleo)}${cod("nucleos", m.nucleo) ? " · " + esc(cod("nucleos", m.nucleo)) : ""}</td></tr>
+      <tr><td colspan="2" class="c"><b>DIMENSIONS / DIMENSÕES (UNIT: mm):</b></td></tr>
+      ${vistasHTML(m.nucleo)}
+      <tr><td colspan="2"><table class="ft int"><tbody>
+          <tr><th>Ae (effective area / área efetiva)</th><td>${nf(core.Ae_mm2, 1)} mm²</td><th>le (path length / comprimento magnético)</th><td>${nf(core.le_mm, 1)} mm</td></tr>
+          <tr><th>Ve (volume / volume efetivo)</th><td>${nf(core.Ve_mm3, 0)} mm³</td><th>MLT (mean turn / espira média)</th><td>${nf(core.lN_mm, 1)} mm</td></tr>
+          <tr><th>Winding window b × h / Janela útil b × h</th><td>${nf(core.b_mm, 1)} × ${nf(core.h_mm, 1)}</td><th>Footprint X × Y × Z / Ocupação na placa X × Y × Z</th><td>${core.placa_mm ? `${nf(core.placa_mm.x, 1)} × ${nf(core.placa_mm.y, 1)} × ${nf(core.placa_mm.z, 1)}` : "—"}</td></tr></tbody></table></td></tr></tbody></table>
+  </div>
+  <div class="pg">
+    ${cabForm(2)}
+    <table class="ft"><tbody><tr><td class="c"><b>SCHEMATIC DIAGRAM / DIAGRAMA ESQUEMÁTICO:</b></td></tr><tr><td>${esquemaSVG(p)}</td></tr></tbody></table>
+    <table class="ft"><tbody><tr><td class="c"><b>WINDING LAYER DIAGRAM / DIAGRAMA DA CAMADA DE ENROLAMENTO:</b></td></tr><tr><td>${camadasSVG(p)}</td></tr></tbody></table>
+    <div class="scroll"><table class="ft"><thead>
+      <tr><td colspan="9"><b>WINDING STRUCTURE DIAGRAM / DIAGRAMA DE ESTRUTURA DE ENROLAMENTO:</b></td></tr>
+      <tr><th rowspan="2">WINDING:</th><th colspan="2">PIN (Start / Começo - Finish / Final):</th><th colspan="2">WIRE:</th><th>TURNS:</th><th rowspan="2">TAPE:</th><th colspan="2">TFL TUBE:</th></tr>
+      <tr><th>Start / Começo</th><th>Finish / Final</th><th>AWG</th><th>mm²</th><th>(TS)</th><th>Start / Começo:</th><th>Finish / Final:</th></tr></thead>
+      <tbody>${estrut}</tbody></table></div>
+    <table class="ft"><tbody>
+      <tr><td colspan="4"><b>TAPE STRUCTURE DIAGRAM / DIAGRAMA DE ESTRUTURA DE FITAS:</b></td></tr>
+      <tr><th>Coil tape / Fita bobina:</th><td>${chk("fitaBobina", "Yes / Sim")}</td><th>Core tape / Fita ferrite:</th><td>${chk("fitaNucleo", "Yes / Sim")}</td></tr>
+      <tr><th>Copper core tape / Fita núcleo cobre:</th><td>${chk("fitaCobre", "Yes / Sim")}</td><th>Tape Color / Cor da fita:</th><td>${radio("corFita", "amarelo", "Yellow / Amarelo")} ${radio("corFita", "azul", "Blue / Azul")} ${radio("corFita", "disp", "Available / Disponível")}</td></tr>
+      <tr><td colspan="4" class="obs">Tape / Fita: ${nf(S.cons.ntape, 0)} × ${nf(S.cons.ttape, 2)} mm between windings / entre enrolamentos; ${nf(S.cons.nout, 0)} outer / externa.</td></tr></tbody></table>
+    <table class="ft"><tbody>
+      <tr><td colspan="4"><b>IMPORTANT DESCRIPTIONS / DESCRIÇÕES IMPORTANTES:</b></td></tr>
+      <tr><th>Remove unused pins / Remover pinos não usados?</th><td>${chk("removerPinos", "Yes / Sim")}</td><th>Remove pins number / Remova os pinos:</th><td>${valor("pinosRemover", F.pinosRemover, F.removerPinos)}</td></tr>
+      <tr><th>Add epoxy / Adicionar epoxy?</th><td>${chk("epoxi", "Yes / Sim")}</td><th>Regions to add epoxy / Regiões para adicionar epoxy:</th><td>${chk("epoxiNucleo", "Between the ferrite core / Entre núcleo e ferrite")}<br>${chk("epoxiTopo", "Top of the bobbin / Topo da bobina")}</td></tr>
+      <tr><th>Material Core / Material Ferrite:</th><td>${esc(m.material)}${cod("materiais", m.material) ? ` · ${esc(cod("materiais", m.material))}` : ""}<br><small>Bsat ${nf(mat.Bsat_T, 2)} T · B peak / B pico ${nf(p.Bpk_T, 3)} T</small></td><th>GAP:</th><td>${p.entreferro_mm === null ? "No gap / Sem entreferro" : `${nf(p.entreferro_mm, 2)} mm (center leg / perna central) · AL ${nf(p.AL_nH, 0)} nH`}</td></tr>
+      <tr><th>Add PN Zagonel to Inductor / Adicionar PN Zagonel no Indutor</th><td>${chk("addPN", "Yes / Sim")}</td><td colspan="2"></td></tr></tbody></table>
+  </div>
+  <div class="pg">
+    ${cabForm(3)}
+    <table class="ft"><thead>
+      <tr><td colspan="5" class="c"><b>ELECTRICAL TESTING CHARACTERISTICS: / CARACTERÍSTICAS DE TESTES ELÉTRICOS</b></td></tr>
+      <tr><th>Test Number:</th><th>Test Item:</th><th>Test Pin:</th><th>SPEC. Request:</th><th>Test Condition:</th></tr></thead><tbody>
+      <tr><td colspan="5" class="c"><b>INDUCTANCE / INDUTÂNCIA:</b></td></tr>
+      <tr><td class="c">1</td><td class="c">L</td><td class="c">${esc(S.wind[0].pIni || "")} - ${esc(S.wind[0].pFim || "")}</td><td class="c">${nf(S.op.L, 0)}uH ±${valor("tolL", F.tolL, true, "n")}%</td>
+        <td>${radio("fmed", "1k", "1k Hz 0.3V")}<br>${radio("fmed", "10k", "10k Hz 0.3V")}<br>${radio("fmed", "100k", "100k Hz 0.3V")}</td></tr>
+      <tr><td colspan="5" class="c"><b>LEAKAGE INDUCTANCE / INDUTÂNCIA DE DISPERSÃO:</b></td></tr>
+      ${p.Llk_uH !== null && S.wind.length > 1 ? `<tr><td class="c">1</td><td class="c">Llk</td><td class="c">${esc(S.wind[0].pIni || "")} - ${esc(S.wind[0].pFim || "")}</td><td class="c">≈ ${nf(p.Llk_uH, 2)} uH (calculated / calculado)</td><td>Other windings shorted / Demais enrolamentos em curto</td></tr>`
+        : `<tr><td></td><td></td><td></td><td></td><td></td></tr>`}
+      <tr><td colspan="5" class="c"><b>ISOLATION VOLTAGE:</b></td></tr>
+      ${F.hipot.map((h, k) => `<tr><td class="c">${k + 1}</td><td class="c">HI-POT</td><td>${valor(`h${k}-0`, h[0], false)}</td><td>${valor(`h${k}-1`, h[1], false)}</td><td></td></tr>`).join("")}
+    </tbody></table>
+    <table class="ft"><tbody>
+      <tr><td colspan="4"><b>CALCULATED VALUES / VALORES CALCULADOS (reference, model under validation / referência, modelo em validação):</b></td></tr>
+      ${p.enrolamentos.map((w) => `<tr><th>DC resistance / Resistência CC ${esc(w.nome)} @ ${nf(S.op.T, 0)} °C</th><td class="c">${nw(w.Rdc_mohm)} mΩ</td><th>Copper loss / Perda no cobre ${esc(w.nome)}</th><td class="c">${nw(w.Pcu_W)} W</td></tr>`).join("")}
+      <tr><th>Core loss / Perda no núcleo</th><td class="c">${nw(p.Pnucleo_W)} W</td><th>Temperature rise / Elevação de temperatura</th><td class="c">${nf(p.dT_C, 0)} °C</td></tr></tbody></table>
+    <table class="ft"><tbody><tr><td class="c"><b>APPROVAL SIGNATURE / ASSINATURAS DE APROVAÇÃO:</b></td></tr>
+      <tr><td class="ass"><span></span><b>Ass.: (Prepared by / Preparado por)</b><span></span><b>Ass.: (Approved by / Aprovado por)</b></td></tr></tbody></table>
+  </div></article>`;
+}
+// Antes de imprimir: mede cada folha com o leiaute da impressão (A4, margem 12 mm: 186 × 273 mm) e reduz a que passar,
+// para não sobrar uma linha numa página quase em branco (3 ou mais enrolamentos alongam a folha 2).
+function ajustaImpressao() {
+  const pgs = document.querySelectorAll("#folha .pg"), lim = (273 * 96 / 25.4) * 0.98, raiz = document.documentElement;
+  if (!pgs.length) return;
+  raiz.classList.add("imp");
+  pgs.forEach((pg) => {
+    pg.style.removeProperty("--z");
+    if (pg.getBoundingClientRect().height <= lim) return;
+    // reduzir também alarga o texto (quebra menos linha), então a altura não cai na mesma proporção: busca binária
+    let lo = 0.5, hi = 1;
+    for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; pg.style.setProperty("--z", z); if (pg.getBoundingClientRect().height <= lim) lo = z; else hi = z; }
+    pg.style.setProperty("--z", lo.toFixed(3));
+  });
+  raiz.classList.remove("imp");
+}
+addEventListener("beforeprint", ajustaImpressao);
+$("#painel-f").addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.h !== undefined) S.folha.hipot[+t.dataset.h][+t.dataset.c] = t.value;
+  else if (t.dataset.f) S.folha[t.dataset.f] = t.type === "checkbox" ? t.checked : t.type === "number" ? +t.value : t.value;
+  else return;
+  grava(K_PROJ, S);
+  desenhaPaginas();
+  $("#pf-falta").textContent = textoFalta();
+});
+$("#painel-f").addEventListener("click", (e) => { // campos que vêm da aba Projeto
+  const b = e.target.closest("[data-campo]"); if (!b) return;
+  abreVista("projeto");
+  const c = b.dataset.campo && document.getElementById(b.dataset.campo); if (c) c.focus();
+});
+$("#folha").addEventListener("click", (e) => { // clicar num valor da folha leva ao campo dele no painel
+  if (e.target.closest("button")) return;
+  const d = e.target.closest("[data-ir]"); if (!d) return;
+  const c = $(`#painel-f [data-ir="${d.dataset.ir}"]`); if (!c) return;
+  c.scrollIntoView({ block: "center", behavior: "smooth" }); c.focus({ preventScroll: true });
+});
+
+// ---------- saídas ----------
+function baixa(nome, txt, tipo = "application/json") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: tipo })); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const nomeArq = () => (S.info.codigo || S.info.nome || "magnetico").replace(/[^\w\-]+/g, "_").slice(0, 60);
+$("#b-salvar").onclick = () => { const o = { ...entradas(), folha: S.folha }; if (R && R.projetos[sel]) o.magnetico = R.projetos[sel].magnetico; baixa(nomeArq() + ".json", JSON.stringify(o, null, 1)); };
+$("#b-abrir").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.wind)) throw 0; S = { ...structuredClone(EXEMPLO), ...o }; delete S.magnetico; delete S.coreSel; delete S.matSel; grava(K_PROJ, S); preenche(); $("#st").textContent = "Projeto aberto. Calcule."; }
+  catch (x) { $("#st").textContent = "Arquivo de projeto inválido."; }
+  e.target.value = "";
+};
+function csv() {
+  const c = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const cab = ["ordem", "nota", "nucleo", "cod_nucleo", "material", "espiras", "arranjo", "fios", "entreferro_mm", "Bpk_mT", "Pcu_W", "Pnucleo_W", "Ptot_W", "dT_C", "ocupacao_pct", "volume_cm3", "viavel"];
+  const ln = R.projetos.map((p, i) => [i + 1, p.nota, p.magnetico.nucleo, cod("nucleos", p.magnetico.nucleo), p.magnetico.material, p.magnetico.N.join(":"), p.magnetico.arranjo, resumoFios(p.magnetico), p.entreferro_mm, p.Bpk_T * 1000, p.Pcu_W, p.Pnucleo_W, p.Ptot_W, p.dT_C, (p.ocupacao || 0) * 100, p.volume_cm3, p.viavel ? "sim" : "nao"].map(c).join(","));
+  baixa(nomeArq() + "-projetos.csv", [cab.join(","), ...ln].join("\n"), "text/csv");
+}
+
+// ---------- vistas ----------
+function abreVista(v) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === v));
+  document.querySelectorAll(".vista").forEach((s) => (s.hidden = s.id !== "v-" + v));
+  if (v === "folha") desenhaFolha();
+  scrollTo(0, 0);
+}
+document.querySelectorAll("nav button").forEach((b) => (b.onclick = () => abreVista(b.dataset.v)));
+
+// ---------- autoconferência (abrir com #autoteste) ----------
+async function autoteste() {
+  const p = R.projetos[0];
+  log(`otimizar: ${R.viaveis} viáveis de ${R.combinacoes}; 1º ${p.magnetico.nucleo} ${p.magnetico.material} N=${p.magnetico.N} ${resumoFios(p.magnetico)} Ptot=${p.Ptot_W} W dT=${p.dT_C} °C`);
+  const a = await pede("avaliar", { entradas: entradas(), magnetico: p.magnetico });
+  const igual = a.ok && Math.abs(a.projeto.Ptot_W - p.Ptot_W) < 1e-6 * Math.max(1, p.Ptot_W);
+  log(`conferência avaliar = otimizar no 1º projeto: ${igual ? "ok" : "FALHOU"} (${a.ok ? a.projeto.Ptot_W : a.erro})`);
+  const foraEstoque = R.projetos.filter((q) => !E.nucleos[q.magnetico.nucleo].ok || !E.materiais[q.magnetico.material].ok).length;
+  log(`conferência todos os projetos dentro do estoque: ${foraEstoque ? "FALHOU (" + foraEstoque + ")" : "ok"}`);
+  const bOk = R.projetos.every((q) => q.Bpk_T <= S.tgt.Bmax * 1.001);
+  log(`conferência Bpk <= Bmax em todos: ${bOk ? "ok" : "FALHOU"}`);
+  desenhaFolha();
+  const pgs = document.querySelectorAll("#folha .pg").length, linhasEnr = document.querySelectorAll("#folha .ft tbody tr td b").length;
+  log(`conferência datasheet N4-217 com 3 folhas: ${pgs === 3 ? "ok" : "FALHOU (" + pgs + ")"}`);
+  log(`resumo: autoteste concluído`);
+}
+
+// ---------- dicas: "!" num círculo; passar o mouse, focar ou tocar mostra a nota ----------
+const DICAS = {
+  "op-L": "Indutância vista do enrolamento 1; define o entreferro. Com fluxo por tensão, 0 = sem entreferro.",
+  "op-fluxo": "Corrente: B segue a corrente (indutor, flyback, indutor acoplado). Tensão: B vem dos volts·segundo (transformador).",
+  "op-V": "Tensão de pico no enrolamento 1. Ponte completa = Vin; meia ponte = Vin/2.",
+  "op-formaV": "Quadrada ±V: ponte, meia ponte, push-pull, LLC. Pulso: forward.",
+  "tgt-Bmax": "Define o mínimo de espiras. Ferrite: 0,25 a 0,30 T a 100 °C.",
+  "tgt-dT": "Acima disso o projeto é descartado. Estimativa por convecção natural.",
+  "tgt-Llk": "Em % de L, só com 2 ou mais enrolamentos. Pesa na nota.",
+  "tgt-LlkReq": "Marcado: descarta acima do alvo. Desmarcado: só piora a nota.",
+  "op-NH": "Harmônicos da corrente no cálculo de Dowell. Use mais em formas com bordas abruptas (quadrada, serra).",
+  "cons-margin": "Fita de margem em cada lado do carretel (distância de escoamento). Reduz a largura útil.",
+  "cons-kpack": "Fração da largura útil ocupada por espiras. Típico: 0,90 a 0,95.",
+  "cons-fill": "Equilibradas: mesmo número de espiras por camada. Cheias: completa as camadas e a última fica parcial.",
+  "cons-mode": "Só transformador. Por porção: Dowell em cada porção (referência). 1D: equilíbrio de ampère-espiras.",
+  "opt-K": "Fios mantidos por enrolamento após a poda. Mais = busca mais ampla e mais lenta.",
+  "opt-tolS": "Desvio aceito na relação de espiras dos enrolamentos de potência.",
+  "opt-tolA": "Desvio aceito na relação de espiras dos auxiliares.",
+  "w-L": "Indutância de dispersão. Só conta com 2 ou mais enrolamentos.",
+  "w-M": "Dificuldade de montar: fios em paralelo, litz, folha, porções intercaladas, camadas, entreferro acima de 1,5 mm, janela acima de 95 %.",
+};
+const DICAS_ENR = {
+  N: "Só a relação entre enrolamentos conta; o motor acha as espiras.",
+  ipk: "Maior |i| no período, pior caso, no próprio enrolamento.",
+  forma: "Triangular: buck, boost. Dente de serra: flyback. Quadrada ±: ponte. Senoide: LLC, ressonante.",
+};
+const dica = (t) => `<button type="button" class="dica" data-dica="${esc(t)}" aria-label="${esc(t)}">!</button>`;
+function aplicaDicas(raiz = document) {
+  raiz.querySelectorAll("input,select").forEach((el) => {
+    const t = DICAS[el.id] || (el.closest(".enr") && DICAS_ENR[el.dataset.k]);
+    const lb = t && el.closest("label");
+    if (!lb || lb.querySelector(".dica")) return;
+    const txt = [...lb.childNodes].reverse().find((n) => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName === "SPAN"));
+    if (!txt) return;
+    const sp = document.createElement("span"); sp.className = "rot";
+    txt.replaceWith(sp); sp.append(txt); sp.insertAdjacentHTML("beforeend", dica(t));
+  });
+}
+const balao = document.createElement("div");
+balao.id = "balao"; balao.setAttribute("role", "tooltip"); balao.hidden = true; document.body.appendChild(balao);
+let alvoDica = null;
+function mostraDica(b) {
+  alvoDica = b; balao.textContent = b.dataset.dica; balao.hidden = false;
+  const r = b.getBoundingClientRect(), w = balao.offsetWidth, h = balao.offsetHeight;
+  const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+  const y = r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8;
+  balao.style.left = x + "px"; balao.style.top = y + "px";
+}
+function escondeDica() { balao.hidden = true; alvoDica = null; }
+document.addEventListener("mouseover", (e) => { const b = e.target.closest && e.target.closest(".dica"); if (b) mostraDica(b); else if (alvoDica) escondeDica(); });
+document.addEventListener("focusin", (e) => { if (e.target.classList && e.target.classList.contains("dica")) mostraDica(e.target); });
+document.addEventListener("focusout", (e) => { if (e.target === alvoDica) escondeDica(); });
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dica"); if (b) { e.preventDefault(); alvoDica === b && !balao.hidden ? escondeDica() : mostraDica(b); } }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") escondeDica(); });
+addEventListener("scroll", escondeDica, true);
+
+preenche();
+desenhaFolha();
+}
+</script>
+</body>
+</html>
