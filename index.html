@@ -144,6 +144,8 @@ details>fieldset{border-bottom:0;border-top:1px solid var(--rule)}
 .det{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;margin:0;font-size:13px}
 .det>div{display:grid;grid-template-columns:minmax(9.5em,42%) minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px solid var(--rule)}
 .det dt{color:var(--mut)}
+.det .forte dt,.det .forte dd{font-weight:700;color:var(--ink)}
+.det .forte dd .nota{font-weight:400}
 .det dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
 .det dd .nota{font-family:var(--sans);font-size:12px}
 .jan.larga{container-type:inline-size}
@@ -744,7 +746,7 @@ function ajustaEsquema(box) {
 function relatorioHTML(p) {
   const m = p.magnetico, core = CAT.nucleos.find((c) => c.nome === m.nucleo) || {}, mat = CAT.materiais.find((x) => x.nome === m.material) || {}, C = S.cons, op = S.op;
   // detalhes em pares rótulo : valor, 3 por linha no laptop (como "Detalhes do projeto" do Otimizador)
-  const det = (rows) => `<dl class="det">${rows.filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+  const det = (rows) => `<dl class="det">${rows.filter(Boolean).map(([a, b, forte]) => `<div${forte ? ' class="forte"' : ""}><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
   const nota = (t) => (t ? ` <span class="nota">${esc(t)}</span>` : "");
   const codN = cod("nucleos", m.nucleo), codM = cod("materiais", m.material);
   // sequência: arranjo "P/2 · S · P/2" → passos do carretel para fora
@@ -767,18 +769,18 @@ function relatorioHTML(p) {
     ${avisos}
     <div class="rel-g">
       <section class="jan larga"><h3>Detalhes do projeto <span class="sub">— núcleo, ponto de operação e perdas</span></h3>${det([
-        ["Núcleo", `${esc(m.nucleo)}${nota(codN)}`],
+        ["Núcleo", `${esc(m.nucleo)}${nota(codN)}`, true],
         ["Material", `${esc(m.material)}${nota(codM)}`],
-        ["Espiras", esc(m.N.join(" : "))],
+        ["Espiras", esc(m.N.join(" : ")), true],
         ["Arranjo", esc(m.arranjo || "—") + (/[*‖]|\/\//.test(m.arranjo || "") ? nota("* partes cortadas nos pinos · ‖ ramos em paralelo") : "")],
-        ["Fios", esc(m.fios.map(nomeFio).join(" · "))],
+        ["Fios", esc(m.fios.map(nomeFio).join(" · ")), true],
         ["B pico / ΔB", `${nf((p.Bpk_T || 0) * 1000, 0)} / ${nf((p.dB_T || 0) * 1000, 0)} mT${nota(`máx. ${nf(S.tgt.Bmax * 1000, 0)}, Bsat ${nf(mat.Bsat_T, 2)} T`)}`],
         [`Indutância (${esc(S.wind[0].name)})`, `${nf(op.L, 1)} µH`],
         ["AL resultante", `${nf(p.AL_nH, 0)} nH/esp²`],
         ["Entreferro", p.entreferro_mm === null ? "sem entreferro" : nf(p.entreferro_mm, 2) + " mm" + nota("perna central")],
         ["Perda no cobre", `${nw(p.Pcu_W)} W`],
         ["Perda no núcleo", `${nw(p.Pnucleo_W)} W`],
-        ["Perda total", `<b>${nw(p.Ptot_W)} W</b>`],
+        ["Perda total", `${nw(p.Ptot_W)} W`, true],
         ["Elevação de temperatura", `${nf(p.dT_C, 0)} °C${nota("estimada")}`],
         p.enrolamentos.length > 1 ? ["Dispersão", p.Llk_uH === null ? "—" : `${nf(p.Llk_uH, 2)} µH (${nf(p.Llk_pct, 2)} % de L)`] : null,
         ["Ocupação da janela", `${nf((p.ocupacao || 0) * 100, 0)} %`],
