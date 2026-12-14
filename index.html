@@ -7,15 +7,16 @@
 <link rel="icon" href="https://www.zagonel.com.br/favicon.ico">
 <script>try { const t = localStorage.getItem("zg-mag-tema"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* VOICE trabalho: ferramenta interna de engenharia da Zagonel, aberta o dia todo na mesa de projeto
    IDEA aplicativo no padrão visual do site zagonel.com.br: barra verde com o logotipo, superfícies brancas sobre cinza claro, amarelo nos destaques
    PICTURE ranking dos projetos como barras de perda (cobre em verde, núcleo em amarelo) e o corte da janela do escolhido
    COLOUR fundo #F5F5F5, superfície #FFFFFF, primário #009A42, secundário #F6B538 (tema Vuetify do site), tinta #212121
-   TYPE Roboto (a do site) em todos os tamanhos, peso 700 nos títulos
+   TYPE IBM Plex Sans 13px no texto e IBM Plex Mono nos números, cotas e pinos (como o Otimizador do Renan); a folha N4-217 fica em Times
+   WINDOWS relatório em janelas (cartões) com título e subtítulo cinza; uma cor fixa por enrolamento em entrada, corte, legenda, tabelas e esquema
    LAYOUT laptop: barra fixa no topo, painel de entradas de 380px com rolagem própria e botão Calcular preso embaixo, resultado com rolagem própria à direita; celular: resultado primeiro, entradas depois, barra Calcular fixa no rodapé */
-:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#121212);--sup:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#212121,#ececec);--mut:light-dark(#616161,#a3a3a3);--rule:light-dark(#e0e0e0,#333333);--pan:light-dark(#f5f5f5,#262626);--verde:#009a42;--verde2:light-dark(#007a34,#2fbf6b);--amarelo:#f6b538;--amarelo2:light-dark(#8a5a00,#f6b538);--erro:light-dark(#c62828,#ef5350);--cu:var(--verde);--nu:var(--amarelo);--ok:light-dark(#546e7a,#90a4ae);--warn:var(--amarelo2);--sombra:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08)}
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f5,#121212);--sup:light-dark(#ffffff,#1e1e1e);--ink:light-dark(#212121,#ececec);--mut:light-dark(#616161,#a3a3a3);--rule:light-dark(#e0e0e0,#333333);--pan:light-dark(#f5f5f5,#262626);--verde:#009a42;--verde2:light-dark(#007a34,#2fbf6b);--amarelo:#f6b538;--amarelo2:light-dark(#8a5a00,#f6b538);--erro:light-dark(#c62828,#ef5350);--cu:var(--verde);--nu:var(--amarelo);--ok:light-dark(#546e7a,#90a4ae);--warn:var(--amarelo2);--sombra:0 1px 3px rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.08);--sans:"IBM Plex Sans",system-ui,Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 .tema{flex:none;background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -25,10 +26,11 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Roboto,Arial,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
-h1,h2,h3{font-weight:700;letter-spacing:-.005em;line-height:1.2;margin:0}
-h2{font-size:clamp(18px,1.8vw,22px)}
-h3{font-size:16px}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3{font-weight:600;line-height:1.25;margin:0}
+h2{font-size:17px}
+h3{font-size:15px}
+.mono,td.num,.kv td,input[type=number]{font-family:var(--mono)}
 p{margin:0}
 a{color:var(--verde2)}
 button,input,select{font:inherit;color:inherit}
@@ -37,7 +39,7 @@ button,input,select{font:inherit;color:inherit}
 .logo img{height:30px;width:auto;display:block}
 .app-nome{font-size:15px;font-weight:500;padding-left:12px;border-left:1px solid rgba(255,255,255,.45);white-space:nowrap}
 nav{display:flex;align-self:stretch;overflow-x:auto;scrollbar-width:none}
-nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:0 14px;min-height:48px;cursor:pointer;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.8);white-space:nowrap}
+nav button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:0 14px;min-height:48px;cursor:pointer;font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.8);white-space:nowrap}
 nav button[aria-selected=true]{color:#fff;border-color:var(--amarelo)}
 nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
 .motor{margin-left:auto;font-size:13px;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.18);border-radius:9999px;padding:4px 12px;white-space:nowrap}
@@ -55,35 +57,39 @@ main{flex:1;min-height:0;overflow:auto}
 @media(max-width:899px){.ent{border-radius:12px;box-shadow:var(--sombra)}}
 .barra-ent{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--rule);position:sticky;top:0;background:var(--sup);z-index:1}
 fieldset{border:0;border-bottom:1px solid var(--rule);margin:0;padding:12px 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 12px}
-legend{float:left;width:100%;grid-column:1/-1;font-weight:700;font-size:14px;padding:0;margin-bottom:2px;color:var(--verde2)}
+legend{float:left;width:100%;grid-column:1/-1;font-weight:700;font-size:13px;padding:0;margin-bottom:2px;color:var(--verde2)}
 details>fieldset legend{color:var(--ink)}
 label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
-label.lin{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;min-height:32px}
+label.lin{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:13px;min-height:32px}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--verde)}
-input[type=text],input[type=number],input[type=date],select{font-size:16px;padding:7px 9px;border:1px solid var(--rule);background:var(--sup);border-radius:4px;width:100%;color:var(--ink)}
+input[type=text],input[type=number],input[type=date],select{font-size:13px;padding:6px 8px;border:1px solid var(--rule);background:var(--sup);border-radius:4px;width:100%;color:var(--ink)}
 input[type=text]:hover,input[type=number]:hover,input[type=date]:hover,select:hover{border-color:var(--mut)}
+@media(max-width:899px){input[type=text],input[type=number],input[type=date],select{font-size:16px}}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
 .larga{grid-column:1/-1}
-.enr{grid-column:1/-1;border-top:1px dashed var(--rule);padding-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px 10px}
+.enr{grid-column:1/-1;border-top:1px dashed var(--rule);padding-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
+/* rótulo em cima, caixa embaixo: rótulos de 2 linhas não desalinham as caixas da mesma linha */
+fieldset label:not(.lin):not(.peso)>input,fieldset label:not(.lin):not(.peso)>select{margin-top:auto}
 .enr:first-of-type{border-top:0;padding-top:0}
-.enr .cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.enr .cab{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .enr .dupla{grid-column:span 2}
 .fios{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:0 14px}
+.fios>span{flex:1 1 100%}
 .pesos{grid-template-columns:minmax(0,1fr);gap:6px}
 .pesos .nota{margin-bottom:4px}
-label.peso{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;align-items:center;gap:10px;color:var(--ink);font-size:14px}
+label.peso{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;align-items:center;gap:10px;color:var(--ink);font-size:13px}
 .peso input[type=range]{width:100%;height:28px;accent-color:var(--verde);cursor:pointer}
 .peso output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
 .rot{display:inline-flex;align-items:center;gap:5px}
-.dica{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mut);font:700 11px/1 Roboto,Arial,sans-serif;padding:0;cursor:help;vertical-align:middle;margin-left:4px}
+.dica{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mut);font:700 11px/1 var(--sans);padding:0;cursor:help;vertical-align:middle;margin-left:4px}
 .dica:hover,.dica:focus-visible{color:var(--verde2)}
 .dica::before{content:"";position:absolute;width:32px;height:32px}
-#balao{position:fixed;z-index:10;max-width:280px;background:#212121;color:#fff;font:13px/1.4 Roboto,Arial,sans-serif;padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
+#balao{position:fixed;z-index:10;max-width:280px;background:#212121;color:#fff;font:13px/1.4 var(--sans);padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
 details{border-bottom:1px solid var(--rule)}
-details>summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 16px;list-style-position:inside}
+details>summary{cursor:pointer;font-weight:700;font-size:13px;padding:12px 16px;list-style-position:inside}
 details>summary:hover{background:var(--pan)}
 details>fieldset{border-bottom:0;border-top:1px solid var(--rule)}
-.bt{border:1px solid var(--verde);color:var(--verde2);background:var(--sup);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500;font-size:14px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.bt{border:1px solid var(--verde);color:var(--verde2);background:var(--sup);padding:8px 16px;border-radius:4px;cursor:pointer;font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.03em;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .bt:hover{background:color-mix(in srgb,var(--verde) 8%,var(--sup))}
 .bt.pri{background:var(--verde);color:#fff;box-shadow:var(--sombra)}
 .bt.pri:hover{background:#007a34}
@@ -106,44 +112,67 @@ details>fieldset{border-bottom:0;border-top:1px solid var(--rule)}
 .res>*,.ent>*{flex-shrink:0}
 .cartao{background:var(--sup);border-radius:12px;box-shadow:var(--sombra);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .achado{display:flex;flex-direction:column;gap:4px}
-.achado .sub{color:var(--mut);font-size:14px}
+.achado .sub{color:var(--mut);font-size:13px}
 .bloco{display:flex;flex-direction:column;gap:10px}
 .bloco-cab{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .bloco-cab h3{flex:1}
 .bloco-cab .acoes{display:flex;flex-wrap:wrap;gap:6px}
-.tab-p{font-size:14px}
+.tab-p{font-size:13px}
+.tab-rol{max-height:min(380px,45vh);overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--sup);overscroll-behavior:contain}
+.tab-rol thead th{position:sticky;top:0;z-index:1;background:var(--sup);box-shadow:inset 0 -1px 0 var(--rule)}
+.tab-rol tbody tr:last-child td{border-bottom:0}
+.seq-notas{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px;font-size:12px;color:var(--mut)}
 .tab-p tbody tr{cursor:pointer}
 .tab-p tbody tr:hover{background:var(--pan)}
 .tab-p tbody tr[aria-selected=true]{background:color-mix(in srgb,var(--verde) 12%,var(--sup));box-shadow:inset 3px 0 0 var(--verde)}
 .tab-p td.q{color:var(--erro);font-weight:700}
-.rel-g{display:grid;grid-template-columns:minmax(0,1fr);gap:20px 28px}
+.rel-g{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:stretch}
 @media(min-width:1300px){.rel-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rel-s.larga{grid-column:1/-1}}
 .rel-s{display:flex;flex-direction:column;gap:8px;min-width:0}
 .rel-s h4{margin:0;font-size:15px;font-weight:700;padding-bottom:4px;border-bottom:1px solid var(--rule)}
-.kv{font-size:14px}
+.kv{font-size:13px}
 .kv th{font-weight:400;color:var(--mut);text-align:left;width:42%;vertical-align:top}
 .kv.mat td:first-child{color:var(--mut);white-space:nowrap}
+.kv.mat td{font-family:var(--sans)}.kv.mat td.num{font-family:var(--mono)}
+/* janelas do relatório, como os cartões do Otimizador: título + subtítulo cinza, borda fina */
+.jan{background:var(--sup);border:1px solid var(--rule);border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.05);padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.jan>h3{font-size:14px;font-weight:600;color:var(--ink)}
+.jan>h3 .sub{font-weight:400;font-size:12px;color:var(--mut);margin-left:4px}
+.jan .papel{max-width:none}
+.jan .papel .fsvg.esq{max-width:680px;max-height:560px;margin:0 auto}
+.arr-t{color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff));font-weight:500;white-space:nowrap}
+.det{display:grid;grid-template-columns:minmax(0,1fr);gap:0 28px;margin:0;font-size:13px}
+.det>div{display:grid;grid-template-columns:minmax(9.5em,42%) minmax(0,1fr);gap:10px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.det dt{color:var(--mut)}
+.det dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere}
+.det dd .nota{font-family:var(--sans);font-size:12px}
+.jan.larga{container-type:inline-size}
+@container (min-width:560px){.det{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:880px){.det{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1300px){.jan.larga{grid-column:1/-1}}
+.pt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:baseline}
+.enr[style*="--c"]{border-left:3px solid var(--c);padding-left:10px;margin-left:-13px}
 .papel.corte{max-width:820px;padding:0;overflow:hidden}
-.corte-svg .cz{font:11px Roboto,Arial,sans-serif;fill:#4a4f55;stroke:none}
+.corte-svg .cz{font:10.5px var(--mono);fill:#4a4f55;stroke:none}
 .corte-svg .cz.b{font-weight:700;fill:#212121}
-.leg-corte{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.leg-corte{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-direction:column;gap:3px}
 .leg-corte i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 .papel{background:#fff;border-radius:6px;padding:6px;max-width:560px}
 .papel svg{width:100%;height:auto;display:block}
-.papel .fsvg text{font-family:Roboto,Arial,sans-serif}
-.seq{margin:0;padding:0;list-style:none;counter-reset:passo;font-size:14px;display:flex;flex-direction:column;gap:4px}
+.papel .fsvg text{font-family:var(--sans)}.papel .fsvg text.m{font-family:var(--mono)}
+.seq{margin:0;padding:0;list-style:none;counter-reset:passo;font-size:13px;display:flex;flex-direction:column;gap:4px}
 .seq li:not(.fita){counter-increment:passo}
 .seq li:not(.fita)::before{content:counter(passo) ". ";font-weight:700}
 .seq li.fita{color:var(--mut);font-size:13px;padding-left:1.4em}
 .scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-weight:500;font-size:13px;color:var(--mut)}
 td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .fig{position:relative;min-height:240px;border:1px solid var(--rule);border-radius:8px;background:var(--sup)}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--sup);stroke-width:4px}
-.avisos{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--sup);stroke-width:4px}
+.avisos{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
 .avisos li.r{color:var(--erro)}
 .avisos li.a{color:var(--warn)}
 .vazio{background:var(--sup);border-radius:12px;border:1px dashed var(--rule);padding:28px;color:var(--mut)}
@@ -164,7 +193,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .novo{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px 10px;padding:12px;background:var(--pan);border-radius:8px;margin-bottom:8px}
 .novo .acoes{align-items:center}
 @media(min-width:601px){.est-grade td[data-l="Código"]{width:220px}.est-grade td[data-l="Usa"]{width:44px}}
-.est-grade td input[type=text]{font-size:14px;padding:4px 6px;min-width:8em}
+.est-grade td input[type=text]{font-size:13px;padding:4px 6px;min-width:8em}
 .est-grade tr.off td{color:var(--mut)}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 4px}.stack td::before{content:attr(data-l);color:var(--mut)}}
 .folha{display:flex;flex-direction:column;gap:20px;font-family:"Times New Roman",Times,serif;color:#000}
@@ -186,7 +215,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .vista-c img{display:block;max-width:100%;max-height:225px;margin:6px auto 0;object-fit:contain}
 .ft.nucleo tr.ref img{max-height:400px}
 .vista-c:focus-visible{outline:2px solid var(--verde);outline-offset:-4px}
-.vz-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:200px;color:#666;font:13px Roboto,Arial,sans-serif;text-align:center;border:1px dashed #aaa;margin-top:6px;padding:0 8px}
+.vz-vazio{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:200px;color:#666;font:13px var(--sans);text-align:center;border:1px dashed #aaa;margin-top:6px;padding:0 8px}
 .vz-acoes{position:absolute;top:2px;right:2px;display:flex;gap:2px;background:#fff}
 .vz-acoes .bt,.vz-vazio .bt{color:#007a34;background:#fff}
 .obs{font-size:12px;color:#333}
@@ -206,11 +235,12 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .painel-f fieldset:last-of-type{border-bottom:0}
 .pf-lista{display:flex;flex-direction:column}
 .pf-proj{display:flex;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--rule);background:none;padding:6px 0;font-size:13px;color:var(--mut);cursor:pointer;text-align:left}
-.pf-proj b{color:var(--ink);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-proj span{flex:none}
+.pf-proj b{min-width:0;color:var(--ink);font-weight:500;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pf-proj b.falta{color:var(--amarelo2)}
 .pf-proj:hover b{color:var(--verde2)}
 /* .imp: imita a impressão na tela por um instante, para medir cada folha antes de imprimir (ajustaImpressao) */
-.imp .pg{width:186mm;max-width:none;padding:0;gap:8px}.imp .pg>*{zoom:var(--z,1)}.imp .ft th,.imp .ft td{padding:2px 5px}.imp .fsvg.esq{max-height:46mm}.imp .so-tela,.imp .vz-acoes,.imp .vz-vazio .bt{display:none!important}
+.imp .pg{width:186mm;max-width:none;padding:0;gap:8px}.imp .pg>*{zoom:var(--z,1)}.imp .ft th,.imp .ft td{padding:2px 5px}.imp .fsvg.esq{max-height:calc(var(--h,230) * .2mm)}.imp .so-tela,.imp .vz-acoes,.imp .vz-vazio .bt{display:none!important}
 .pf-enr{display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
 .pf-enr b{flex:1 1 100%;font-size:13px}
 .ass{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding:18px 0 10px}
@@ -219,7 +249,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
 .folha-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
 .folha-ctl label{min-width:170px}
 .sobre{max-width:70ch;display:flex;flex-direction:column;gap:12px}
-@media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:12mm;gap:8px;break-after:page}.pg:last-child{break-after:auto}.pg>*{zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:46mm}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:0}}
+@media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:12mm;gap:8px;break-after:page}.pg:last-child{break-after:auto}.pg>*{zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:calc(var(--h,230) * .2mm)}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:0}}
 </style>
 </head>
 <body>
@@ -311,6 +341,7 @@ svg text{font:13px Roboto,Arial,sans-serif;fill:var(--ink);paint-order:stroke;st
           <label>Candidatos por enrol.<input type="number" id="opt-K" step="1" min="2"></label>
           <label>Tol. relação S (%)<input type="number" id="opt-tolS" step="0.5"></label>
           <label>Tol. relação aux. (%)<input type="number" id="opt-tolA" step="0.5"></label>
+          <label class="lin larga"><input type="checkbox" id="opt-ligExt"> Incluir arranjos ligados nos pinos (P/2*, P‖2)</label>
         </fieldset>
       </details>
       <div class="fixa">
@@ -366,6 +397,10 @@ const K_PROJ = "zg-mag-projeto", K_EST = "zg-mag-estoque";
 const AUTOTESTE = location.hash === "#autoteste";
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// uma cor por enrolamento (paleta do Otimizador do Renan): sem amarelo nem o verde da marca, que ficam para fita, cobre e núcleo
+const COR_ENR = ["#c2410c", "#1d4ed8", "#15803d", "#7c3aed", "#be185d", "#0e7490", "#475569", "#854d0e"]; // 6 do Renan + ardósia e marrom, para 8 enrolamentos sem repetir
+const corEnr = (i) => COR_ENR[i % COR_ENR.length];
+const pt = (i) => `<i class="pt" style="background:${corEnr(i)}"></i>`;
 const nf = (v, d = 2) => (v === null || v === undefined || !isFinite(v) ? "—" : (+v).toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const nw = (v) => (v === null || v === undefined || !isFinite(v) ? "—" : nf(v, Math.max(0, Math.min(4, 2 - Math.floor(Math.log10(Math.abs(v) || 1))))));
 const log = (m) => console.log("[visual] " + m);
@@ -378,7 +413,7 @@ const EXEMPLO = {
   wind: [{ name: "L", N: 1, ipk: 2, irms: 1.53, forma: "tri", allow: { E: 1 }, pIni: "1", pFim: "2" }],
   tgt: { Bmax: 0.28, J: 6, dT: 50, Llk: 1, LlkReq: false, gapMax: 2.5 },
   cons: { margin: 0, ntape: 1, ttape: 0.05, nout: 1, til: 0, kpack: 0.95, bulge: 1, fill: "even", tfoil: 0.05, tiw: 0.2, mode: "porcao" },
-  opt: { tolS: 2, tolA: 8, npMax: 6, K: 10 },
+  opt: { tolS: 2, tolA: 8, npMax: 6, K: 10, ligExt: true },
   weights: { P: 1, L: 0.3, M: 0.2, V: 0.4, A: 0.3 },
   folha: {},
 };
@@ -387,7 +422,7 @@ const grava = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 let S = ler(K_PROJ) || structuredClone(EXEMPLO);
 let E = ler(K_EST);           // estoque: { nucleos:{nome:{ok,cod}}, materiais, awg, litz, folhas, tiw }
 let CAT = null;               // catálogo do motor
-let R = null, sel = 0, todos = false; // resultado, projeto escolhido
+let R = null, sel = 0; // resultado, projeto escolhido
 
 // ---------- motor (iframe oculto + postMessage) ----------
 const quadro = document.createElement("iframe");
@@ -566,7 +601,7 @@ const CAMPOS = [["i-codigo", "info", "codigo"], ["i-rev", "info", "rev"], ["i-no
   ["op-f", "op", "f", 1], ["op-L", "op", "L", 1], ["op-fluxo", "op", "fluxo"], ["op-V", "op", "V", 1], ["op-formaV", "op", "formaV"], ["op-T", "op", "T", 1], ["op-Tcore", "op", "Tcore", 1], ["op-NH", "op", "NH", 1],
   ["tgt-Bmax", "tgt", "Bmax", 1], ["tgt-J", "tgt", "J", 1], ["tgt-dT", "tgt", "dT", 1], ["tgt-gapMax", "tgt", "gapMax", 1], ["tgt-Llk", "tgt", "Llk", 1], ["tgt-LlkReq", "tgt", "LlkReq", 2],
   ["cons-margin", "cons", "margin", 1], ["cons-ntape", "cons", "ntape", 1], ["cons-ttape", "cons", "ttape", 1], ["cons-nout", "cons", "nout", 1], ["cons-til", "cons", "til", 1], ["cons-kpack", "cons", "kpack", 1], ["cons-fill", "cons", "fill"], ["cons-mode", "cons", "mode"],
-  ["opt-npMax", "opt", "npMax", 1], ["opt-K", "opt", "K", 1], ["opt-tolS", "opt", "tolS", 1], ["opt-tolA", "opt", "tolA", 1],
+  ["opt-npMax", "opt", "npMax", 1], ["opt-K", "opt", "K", 1], ["opt-tolS", "opt", "tolS", 1], ["opt-tolA", "opt", "tolA", 1], ["opt-ligExt", "opt", "ligExt", 2],
   ["w-P", "weights", "P", 1], ["w-L", "weights", "L", 1], ["w-M", "weights", "M", 1], ["w-V", "weights", "V", 1], ["w-A", "weights", "A", 1]];
 function preenche() {
   for (const k in EXEMPLO) S[k] = Array.isArray(EXEMPLO[k]) ? S[k] || structuredClone(EXEMPLO[k]) : { ...EXEMPLO[k], ...(S[k] || {}) };
@@ -584,9 +619,9 @@ function desenhaEnrs() {
   const add = $("#add-enr").parentElement;
   S.wind.forEach((w, i) => {
     const d = document.createElement("div");
-    d.className = "enr"; d.dataset.i = i;
+    d.className = "enr"; d.dataset.i = i; d.style.setProperty("--c", corEnr(i));
     const tipo = (t, nome) => `<label class="lin"><input type="checkbox" data-a="${t}" ${w.allow[t] ? "checked" : ""}> ${nome}</label>`;
-    d.innerHTML = `<div class="cab"><b>${i === 0 ? "Enrolamento 1 (referência)" : "Enrolamento " + (i + 1)}</b>${i ? `<button type="button" class="bt min" data-rm>Remover</button>` : ""}</div>
+    d.innerHTML = `<div class="cab"><b>${pt(i)}${i === 0 ? "Enrolamento 1 (referência)" : "Enrolamento " + (i + 1)}</b>${i ? `<button type="button" class="bt min" data-rm>Remover</button>` : ""}</div>
       <label>Nome<input type="text" id="w${i}-name" data-k="name" value="${esc(w.name)}"></label>
       ${S.wind.length > 1 ? `<label>Espiras (relação)<input type="number" id="w${i}-N" data-k="N" step="any" value="${esc(w.N)}"></label>` : ""}
       <label>Ipk (A)<input type="number" id="w${i}-ipk" data-k="ipk" step="any" value="${esc(w.ipk)}"></label>
@@ -594,6 +629,7 @@ function desenhaEnrs() {
       <label class="dupla">Forma da corrente<select id="w${i}-forma" data-k="forma">${Object.entries(FORMAS).map(([v, t]) => `<option value="${v}" ${w.forma === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
       <label>Pino início<input type="text" id="w${i}-pIni" data-k="pIni" value="${esc(w.pIni)}"></label>
       <label>Pino fim<input type="text" id="w${i}-pFim" data-k="pFim" value="${esc(w.pFim)}"></label>
+      <label>Pinos livres<input type="text" id="w${i}-pLiv" data-k="pLiv" value="${esc(w.pLiv || "")}" placeholder="ex.: 3,4"></label>
       <div class="fios"><span style="font-size:13px;color:var(--mut)">Fios permitidos</span>${tipo("E", "esmaltado")}${tipo("T", "TIW")}${tipo("L", "litz")}${tipo("F", "folha")}</div>`;
     fs.insertBefore(d, add);
   });
@@ -604,6 +640,7 @@ $("#form").addEventListener("input", (e) => {
   if (enr) { const w = S.wind[+enr.dataset.i]; if (t.dataset.a) w.allow[t.dataset.a] = t.checked ? 1 : 0; else if (t.dataset.k) w[t.dataset.k] = t.type === "number" ? +t.value : t.value; }
   else { const c = CAMPOS.find((x) => x[0] === t.id); if (c) S[c[1]][c[2]] = c[3] === 2 ? t.checked : c[3] ? +t.value : t.value; if (t.id === "op-fluxo") mostraTensao(); if (t.id.startsWith("w-")) mostraPesos(); }
   grava(K_PROJ, S);
+  if (R && enr && /^p(Ini|Fim|Liv)$/.test(t.dataset.k || "")) { desenhaRes(); desenhaFolha(); return; } // pinos não mudam o cálculo: só redesenha
   if (R) $("#st").textContent = "Entradas mudaram: recalcule.";
 });
 $("#form").addEventListener("change", (e) => e.target.dispatchEvent(new Event("input", { bubbles: true })));
@@ -640,7 +677,7 @@ function confere() {
   if (!usados("nucleos").length) return "Nenhum núcleo marcado no estoque.";
   if (!usados("materiais").length) return "Nenhum material marcado no estoque.";
   if (!usados("awg").length && S.wind.some((w) => w.allow.E && !w.allow.L && !w.allow.F && !w.allow.T)) return "Nenhum AWG marcado no estoque.";
-  for (const w of S.wind) { if (!(w.ipk > 0) || !(w.irms > 0)) return `${w.name}: informe Ipk e Irms maiores que zero.`; if (w.irms > w.ipk) return `${w.name}: Irms não pode passar de Ipk.`; if (!/^[^\s/,]+$/.test(w.name)) return "Nome de enrolamento sem espaço, barra ou vírgula."; }
+  for (const w of S.wind) { if (!(w.ipk > 0) || !(w.irms > 0)) return `${w.name}: informe Ipk e Irms maiores que zero.`; if (w.irms > w.ipk) return `${w.name}: Irms não pode passar de Ipk.`; if (!/^[^\s/,*‖·]+$/.test(w.name)) return "Nome de enrolamento sem espaço, barra, vírgula, * ou ‖."; }
   if (!(S.op.f > 0)) return "Informe a frequência.";
   if (S.op.fluxo === "corrente" && !(S.op.L > 0)) return "Com fluxo por corrente, L precisa ser maior que zero.";
   return "";
@@ -657,7 +694,7 @@ async function calcula() {
   try {
     const r = await pede("otimizar", { entradas: entradas(), opcoes: { max: 40 } });
     if (!r.ok) { $("#st").textContent = "Motor: " + r.erro; R = null; desenhaRes(); return; }
-    R = r; sel = 0; todos = false;
+    R = r; sel = 0;
     $("#st").textContent = r.proximos ? `Nenhum projeto viável; ${r.projetos.length} quase viáveis (só ΔT ou dispersão fora).` : `${r.viaveis} projetos viáveis, ${nf(r.tempo_s, 1)} s.`;
     desenhaRes(); desenhaFolha();
     if (AUTOTESTE) autoteste();
@@ -675,71 +712,97 @@ const resumoFios = (m) => m.fios.map(nomeFio).join(" / ");
 function desenhaRes() {
   const box = $("#res");
   if (!R || !R.projetos.length) { box.innerHTML = `<div class="vazio">${R ? "Nenhum projeto viável. Veja os descartes e afrouxe um limite ou amplie o estoque." + descartes() : "Calcule para ver os projetos."}</div>`; return; }
-  const P = R.projetos, p = P[sel], m = p.magnetico, vis = todos ? P : P.slice(0, 10);
+  const P = R.projetos, p = P[sel], m = p.magnetico, vis = P;
+  const rolA = box.querySelector(".tab-rol") ? box.querySelector(".tab-rol").scrollTop : 0; // posição da lista, mantida ao escolher outra linha
   box.innerHTML = `
     <div class="achado">
       <h2>${esc(m.nucleo)} em ${esc(m.material)}, ${esc(m.N.join(" : "))} espiras de ${esc(resumoFios(m))}</h2>
       <p class="sub">${sel === 0 ? (R.proximos ? "Mais próximo de viável" : "Melhor nota") : "Projeto " + (sel + 1)} entre ${R.proximos ? P.length + " quase viáveis" : R.viaveis + " viáveis"} · nota ${nf(p.nota, 3)}</p>
     </div>
     <section class="bloco">
-      <div class="bloco-cab"><h3>Projetos</h3><span class="nota">clique numa linha para ver o relatório</span></div>
-      <div class="scroll"><table class="tab-p"><thead><tr><th class="num">#</th><th>Núcleo</th><th>Material</th><th class="num">N</th><th>Fio</th><th class="num">Pcu W</th><th class="num">Pnúcleo W</th><th class="num">Total W</th><th class="num">ΔT °C</th><th class="num">Bpk mT</th><th class="num">Nota</th></tr></thead><tbody>
-      ${vis.map((q, i) => { const g = q.magnetico; return `<tr data-i="${i}" tabindex="0" aria-selected="${i === sel}"><td class="num">${i + 1}</td><td>${esc(g.nucleo)}</td><td>${esc(g.material)}</td><td class="num">${esc(g.N.join(":"))}</td><td>${esc(resumoFios(g))}</td><td class="num">${nw(q.Pcu_W)}</td><td class="num">${nw(q.Pnucleo_W)}</td><td class="num"><b>${nw(q.Ptot_W)}</b></td><td class="num ${q.dT_C > S.tgt.dT ? "q" : ""}">${nf(q.dT_C, 0)}</td><td class="num">${nf((q.Bpk_T || 0) * 1000, 0)}</td><td class="num">${nf(q.nota, 3)}</td></tr>`; }).join("")}
+      <div class="tab-rol" tabindex="0" role="region" aria-label="Lista de projetos com rolagem"><table class="tab-p"><thead><tr><th class="num">#</th><th>Núcleo</th><th>Material</th><th class="num">N</th><th>Fio</th><th>Arranjo</th><th class="num">Pcu (W)</th><th class="num">Pnúcleo (W)</th><th class="num">Total (W)</th><th class="num">ΔT (°C)</th><th class="num">Bpk (mT)</th><th class="num">Gap (mm)</th><th class="num">Nota</th></tr></thead><tbody>
+      ${vis.map((q, i) => { const g = q.magnetico; return `<tr data-i="${i}" tabindex="0" aria-selected="${i === sel}"><td class="num">${i + 1}</td><td>${esc(g.nucleo)}</td><td>${esc(g.material)}</td><td class="num">${esc(g.N.join(":"))}</td><td>${esc(resumoFios(g))}</td><td class="mono">${arranjoCor(q)}</td><td class="num">${nw(q.Pcu_W)}</td><td class="num">${nw(q.Pnucleo_W)}</td><td class="num"><b>${nw(q.Ptot_W)}</b></td><td class="num ${q.dT_C > S.tgt.dT ? "q" : ""}">${nf(q.dT_C, 0)}</td><td class="num">${nf((q.Bpk_T || 0) * 1000, 0)}</td><td class="num">${q.entreferro_mm == null ? "—" : nf(q.entreferro_mm, 2)}</td><td class="num">${nf(q.nota, 3)}</td></tr>`; }).join("")}
       </tbody></table></div>
-      ${P.length > 10 ? `<div><button type="button" class="bt min" id="b-todos">${todos ? "Mostrar só os 10 primeiros" : "Mostrar os " + P.length}</button></div>` : ""}
     </section>
     ${relatorioHTML(p)}
     ${descartes()}`;
   box.querySelectorAll(".tab-p tbody tr").forEach((tr) => { const vai = () => { sel = +tr.dataset.i; desenhaRes(); desenhaFolha(); }; tr.onclick = vai; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); vai(); } }; });
-  const bt = $("#b-todos"); if (bt) bt.onclick = () => { todos = !todos; desenhaRes(); };
+  box.querySelector(".tab-rol").scrollTop = rolA;
+  ajustaEsquema(box);
   $("#b-folha").onclick = () => abreVista("folha");
   $("#b-csv").onclick = csv;
+}
+// esquema na tela: o desenho é feito numa largura fixa (760) com margem sobrando dos lados; recorta o viewBox no conteúdo
+// para o desenho ocupar o card inteiro (só na página de projeto; a folha mantém o tamanho do formulário)
+function ajustaEsquema(box) {
+  const e = box.querySelector(".jan .fsvg.esq");
+  if (!e) return;
+  const b = e.getBBox();
+  if (b.width > 0) e.setAttribute("viewBox", `${b.x - 14} ${b.y - 10} ${b.width + 28} ${b.height + 20}`);
 }
 // relatório de produção do projeto escolhido, na própria página (seções na ordem do relatório do Inductor_Design)
 function relatorioHTML(p) {
   const m = p.magnetico, core = CAT.nucleos.find((c) => c.nome === m.nucleo) || {}, mat = CAT.materiais.find((x) => x.nome === m.material) || {}, C = S.cons, op = S.op;
-  const kv = (rows) => `<table class="kv"><tbody>${rows.filter(Boolean).map(([a, b]) => `<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</tbody></table>`;
+  // detalhes em pares rótulo : valor, 3 por linha no laptop (como "Detalhes do projeto" do Otimizador)
+  const det = (rows) => `<dl class="det">${rows.filter(Boolean).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
+  const nota = (t) => (t ? ` <span class="nota">${esc(t)}</span>` : "");
   const codN = cod("nucleos", m.nucleo), codM = cod("materiais", m.material);
   // sequência: arranjo "P/2 · S · P/2" → passos do carretel para fora
-  const toks = String(m.arranjo || "").split(/\s*·\s*/).filter(Boolean).map((t) => { const [nome, k] = t.split("/"); return { nome, k: +k || 1, i: p.enrolamentos.findIndex((w) => w.nome === nome) }; });
-  const parte = toks.map((t, j) => toks.slice(0, j + 1).filter((x) => x.nome === t.nome).length);
+  const toks = lerArranjo(p);
   const fita = C.ntape > 0 ? `<li class="fita">fita: ${C.ntape}× ${nf(C.ttape, 2)} mm</li>` : "";
-  const seq = toks.map((t, j) => { const w = p.enrolamentos[t.i] || {}, f = m.fios[t.i]; const nP = t.k > 1 ? Math.round((w.N || 0) / t.k) : w.N;
-    return `<li><b>${esc(t.nome)}${t.k > 1 ? ` (parte ${parte[j]}/${t.k})` : ""}</b>: ${t.k > 1 ? "≈ " : ""}${esc(nP)} esp. de ${esc(f ? nomeFio(f) : "—")}${S.wind[t.i] && (S.wind[t.i].pIni || S.wind[t.i].pFim) && t.k === 1 ? ` · pinos ${esc(S.wind[t.i].pIni || "?")} → ${esc(S.wind[t.i].pFim || "?")}` : ""}</li>${j < toks.length - 1 ? fita : ""}`; }).join("");
+  const seq = toks.map((t, j) => { const f = m.fios[t.i], pp = pinosPorcao(toks, t);
+    const qual = t.p > 1 ? ` (ramo ${t.j}/${t.n} em paralelo)` : t.n > 1 ? ` (parte ${t.j}/${t.n}${t.x ? ", cortada" : ""})` : "";
+    const pinos = pp.a || pp.b ? ` · ${pp.a ? "início no pino " + esc(pp.a) : ""}${pp.a && pp.b ? ", " : ""}${pp.b ? "fim no pino " + esc(pp.b) : ""}` : "";
+    return `<li>${pt(t.i)}<b>${esc(t.nome)}${qual}</b>: ${esc(t.T)} esp. de ${esc(f ? nomeFio(f) : "—")}${pinos}</li>${j < toks.length - 1 ? fita : ""}`; }).join("");
+  const cortes = p.enrolamentos.map((w, i) => { const n = toks.filter((t) => t.i === i && t.x).length; return n > 1 ? `${esc(w.nome)}: ${pinosLivres(i, n - 1).map((x) => esc(x.pino)).join(", ")}` : ""; }).filter(Boolean);
+  const temRamo = toks.some((t) => t.p > 1);
+  const notasSeq = (cortes.length ? `<li class="nota">Pinos livres extras (série cortada): ${cortes.join("; ")}. Cada parte termina num pino livre do carretel, onde começa a seguinte, no mesmo sentido.</li>` : "")
+    + (temRamo ? `<li class="nota">Ramos em paralelo: mesmas espiras e mesmo sentido, todos do pino de início ao pino de fim do enrolamento.</li>` : "");
   const nFita = C.ntape * Math.max(0, toks.length - 1) + C.nout;
+  const fioEnr = (i) => { const r = ramos(toks, i); return (r > 1 ? `${r} ramos ‖ · ` : "") + nomeFio(m.fios[i]); };
   const fios = p.enrolamentos.map((w, i) => { const f = m.fios[i], c = codFio(f); return `<tr><td>Fio ${esc(w.nome)}</td><td>${esc(nomeFio(f))}${c ? ` <span class="nota">${esc(c)}</span>` : ""}</td><td class="num">${nf(w.comprimento_m, 2)} m</td></tr>`; }).join("");
   const avisos = p.motivos.length || p.alertas.length ? `<ul class="avisos">${p.motivos.map((t) => `<li class="r">${esc(t)}</li>`).join("")}${p.alertas.map((t) => `<li class="a">${esc(t)}</li>`).join("")}</ul>` : "";
   return `<section class="bloco rel">
     <div class="bloco-cab"><h3>Relatório do projeto ${sel + 1}</h3><span class="acoes"><button type="button" class="bt pri" id="b-folha">Folha de especificação</button><button type="button" class="bt min" id="b-csv">Lista em CSV</button></span></div>
     ${avisos}
     <div class="rel-g">
-      <div class="rel-s larga"><h4>1. Núcleo, entreferro e ponto de operação</h4>${kv([
-        ["Núcleo / material", `${esc(m.nucleo)} / ${esc(m.material)}${codN || codM ? ` <span class="nota">${esc([codN, codM].filter(Boolean).join(" · "))}</span>` : ""}`],
+      <section class="jan larga"><h3>Detalhes do projeto <span class="sub">— núcleo, ponto de operação e perdas</span></h3>${det([
+        ["Núcleo", `${esc(m.nucleo)}${nota(codN)}`],
+        ["Material", `${esc(m.material)}${nota(codM)}`],
+        ["Espiras", esc(m.N.join(" : "))],
+        ["Arranjo", esc(m.arranjo || "—") + (/[*‖]|\/\//.test(m.arranjo || "") ? nota("* partes cortadas nos pinos · ‖ ramos em paralelo") : "")],
+        ["Fios", esc(m.fios.map(nomeFio).join(" · "))],
+        ["B pico / ΔB", `${nf((p.Bpk_T || 0) * 1000, 0)} / ${nf((p.dB_T || 0) * 1000, 0)} mT${nota(`máx. ${nf(S.tgt.Bmax * 1000, 0)}, Bsat ${nf(mat.Bsat_T, 2)} T`)}`],
         [`Indutância (${esc(S.wind[0].name)})`, `${nf(op.L, 1)} µH`],
         ["AL resultante", `${nf(p.AL_nH, 0)} nH/esp²`],
-        ["Entreferro (perna central)", p.entreferro_mm === null ? "sem entreferro" : nf(p.entreferro_mm, 2) + " mm"],
-        ["B pico / ΔB", `${nf((p.Bpk_T || 0) * 1000, 0)} / ${nf((p.dB_T || 0) * 1000, 0)} mT <span class="nota">máx. ${nf(S.tgt.Bmax * 1000, 0)}, Bsat ${nf(mat.Bsat_T, 2)} T</span>`],
-        ["Carretel útil (b × h)", `${nf(core.b_mm, 1)} × ${nf(core.h_mm, 2)} mm, margem ${nf(C.margin, 1)} mm`],
-        ["Frequência / T cobre / T núcleo", `${nf(op.f, 1)} kHz / ${nf(op.T, 0)} / ${nf(op.Tcore, 0)} °C`],
-        ["Perdas cobre + núcleo", `${nw(p.Pcu_W)} + ${nw(p.Pnucleo_W)} = <b>${nw(p.Ptot_W)} W</b>`],
-        ["Elevação de temperatura", `${nf(p.dT_C, 0)} °C (estimada)`],
-        p.enrolamentos.length > 1 ? ["Dispersão estimada", p.Llk_uH === null ? "—" : `${nf(p.Llk_uH, 2)} µH (${nf(p.Llk_pct, 2)} % de L)`] : null,
-        ["Altura da janela usada", `${nf((p.ocupacao || 0) * 100, 0)} %`],
-        p.placa_mm ? ["Ocupação X × Y × Z", `${nf(p.placa_mm.x, 1)} × ${nf(p.placa_mm.y, 1)} × ${nf(p.placa_mm.z, 1)} mm, ${nf(p.volume_cm3, 1)} cm³${p.placa_mm.estimado ? " (estimada)" : ""}`] : ["Volume montado", `${nf(p.volume_cm3, 1)} cm³`],
-      ])}</div>
-      <div class="rel-s larga"><h4>2. Corte da janela</h4><div class="papel corte">${corteSVG(p)}</div>${legendaCorte(p)}</div>
-      <div class="rel-s larga"><h4>3. Enrolamentos</h4>
-        <div class="scroll"><table class="stack"><thead><tr><th>Enrol.</th><th class="num">N</th><th>Fio</th><th class="num">Irms A</th><th class="num">J A/mm²</th><th class="num">Rdc mΩ</th><th class="num">Fr</th><th class="num">Camadas</th><th class="num">Fio m</th><th class="num">Pcu W</th></tr></thead><tbody>
-        ${p.enrolamentos.map((w, i) => `<tr><td data-l="Enrol.">${esc(w.nome)}</td><td class="num" data-l="N">${esc(w.N)}</td><td data-l="Fio">${esc(nomeFio(m.fios[i]))}</td><td class="num" data-l="Irms A">${nf(w.Irms_A, 2)}</td><td class="num" data-l="J A/mm²">${nf(w.J_A_mm2, 1)}</td><td class="num" data-l="Rdc mΩ">${nf(w.Rdc_mohm, 0)}</td><td class="num" data-l="Fr">${nf(w.Fr, 2)}</td><td class="num" data-l="Camadas">${esc(w.camadas ?? "—")}</td><td class="num" data-l="Fio m">${nf(w.comprimento_m, 2)}</td><td class="num" data-l="Pcu W">${nw(w.Pcu_W)}</td></tr>`).join("")}
-        </tbody></table></div></div>
-      <div class="rel-s"><h4>4. Esquema elétrico</h4><div class="papel">${esquemaSVG(p)}</div></div>
-      <div class="rel-s"><h4>5. Sequência de bobinagem</h4><p class="nota">Do carretel para fora.</p><ol class="seq">${seq}${C.nout > 0 ? `<li class="fita">acabamento: ${C.nout}× fita ${nf(C.ttape, 2)} mm</li>` : ""}</ol></div>
-      <div class="rel-s larga"><h4>6. Materiais</h4><div class="scroll"><table class="kv mat"><tbody>
+        ["Entreferro", p.entreferro_mm === null ? "sem entreferro" : nf(p.entreferro_mm, 2) + " mm" + nota("perna central")],
+        ["Perda no cobre", `${nw(p.Pcu_W)} W`],
+        ["Perda no núcleo", `${nw(p.Pnucleo_W)} W`],
+        ["Perda total", `<b>${nw(p.Ptot_W)} W</b>`],
+        ["Elevação de temperatura", `${nf(p.dT_C, 0)} °C${nota("estimada")}`],
+        p.enrolamentos.length > 1 ? ["Dispersão", p.Llk_uH === null ? "—" : `${nf(p.Llk_uH, 2)} µH (${nf(p.Llk_pct, 2)} % de L)`] : null,
+        ["Ocupação da janela", `${nf((p.ocupacao || 0) * 100, 0)} %`],
+        ["Carretel útil (b × h)", `${nf(core.b_mm, 1)} × ${nf(core.h_mm, 2)} mm${nota("margem " + nf(C.margin, 1) + " mm")}`],
+        p.placa_mm ? ["Ocupação X × Y × Z", `${nf(p.placa_mm.x, 1)} × ${nf(p.placa_mm.y, 1)} × ${nf(p.placa_mm.z, 1)} mm${p.placa_mm.estimado ? nota("estimada") : ""}`] : null,
+        ["Volume montado", `${nf(p.volume_cm3, 1)} cm³`],
+        ["Frequência", `${nf(op.f, 1)} kHz${nota(`cobre ${nf(op.T, 0)} °C, núcleo ${nf(op.Tcore, 0)} °C`)}`],
+        ["Nota", nf(p.nota, 3)],
+        ["Posição na nota", `${sel + 1}º de ${R.projetos.length}`],
+        ...p.enrolamentos.map((w, i) => [`${pt(i)}Enrolamento ${esc(w.nome)}`, `${nw(w.Pcu_W)} W · Fr ${nf(w.Fr, 2)} · J ${nf(w.J_A_mm2, 1)} A/mm²`]),
+      ])}</section>
+      <section class="jan"><h3>Corte da janela <span class="sub">— meia seção ampliada; à esquerda, o núcleo inteiro</span></h3><div class="papel corte">${corteSVG(p)}</div>${legendaCorte(p)}</section>
+      <section class="jan"><h3>Esquema elétrico <span class="sub">— pinos preenchidos em cada enrolamento</span></h3><div class="papel">${esquemaSVG(p, { cor: true })}</div></section>
+      <section class="jan larga"><h3>Enrolamentos <span class="sub">— por enrolamento, todas as partes somadas</span></h3>
+        <div class="scroll"><table class="stack"><thead><tr><th>Enrol.</th><th class="num">N</th><th>Fio</th><th class="num">Irms (A)</th><th class="num">J (A/mm²)</th><th class="num">Rdc (mΩ)</th><th class="num">Fr</th><th class="num">Camadas</th><th class="num">Fio (m)</th><th class="num">Pcu (W)</th></tr></thead><tbody>
+        ${p.enrolamentos.map((w, i) => `<tr><td data-l="Enrol.">${pt(i)}${esc(w.nome)}</td><td class="num" data-l="N">${esc(w.N)}</td><td data-l="Fio">${esc(fioEnr(i))}</td><td class="num" data-l="Irms (A)">${nf(w.Irms_A, 2)}</td><td class="num" data-l="J (A/mm²)">${nf(w.J_A_mm2, 1)}</td><td class="num" data-l="Rdc (mΩ)">${nf(w.Rdc_mohm, 0)}</td><td class="num" data-l="Fr">${nf(w.Fr, 2)}</td><td class="num" data-l="Camadas">${esc(w.camadas ?? "—")}</td><td class="num" data-l="Fio (m)">${nf(w.comprimento_m, 2)}</td><td class="num" data-l="Pcu (W)">${nw(w.Pcu_W)}</td></tr>`).join("")}
+        </tbody></table></div></section>
+      <section class="jan"><h3>Sequência de bobinagem <span class="sub">— do carretel para fora</span></h3><ol class="seq">${seq}${C.nout > 0 ? `<li class="fita">acabamento: ${C.nout}× fita ${nf(C.ttape, 2)} mm</li>` : ""}</ol>${notasSeq ? `<ul class="seq-notas">${notasSeq}</ul>` : ""}</section>
+      <section class="jan"><h3>Materiais <span class="sub">— comprimento enrolado, sem sobra para terminação</span></h3><div class="scroll"><table class="kv mat"><tbody>
         <tr><td>Núcleo</td><td>${esc(m.nucleo)} em ${esc(m.material)}, 1 par${p.entreferro_mm ? `, entreferro ${nf(p.entreferro_mm, 2)} mm` : ""}${codN ? ` <span class="nota">${esc(codN)}</span>` : ""}</td><td class="num">1</td></tr>
         <tr><td>Carretel</td><td>para ${esc(m.nucleo)}</td><td class="num">1</td></tr>
         ${fios}
         ${nFita ? `<tr><td>Fita</td><td>poliéster ${nf(core.b_mm, 1)} mm de largura, ${nf(C.ttape, 2)} mm: ${C.ntape} volta(s) entre passos, ${C.nout} de acabamento</td><td class="num">${nFita} volta(s)</td></tr>` : ""}
-      </tbody></table></div><p class="nota">Comprimento enrolado, sem sobra para terminação.</p></div>
+      </tbody></table></div></section>
     </div>
   </section>`;
 }
@@ -747,13 +810,53 @@ function descartes() {
   if (!R || !R.descartes) return "";
   const d = Object.entries(R.descartes).sort((a, b) => b[1] - a[1]);
   if (!d.length) return "";
-  return `<details><summary>Combinações descartadas e por quê</summary><div class="scroll"><table><tbody>${d.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${nf(v, 0)}</td></tr>`).join("")}</tbody></table></div></details>`;
+  return `<details><summary>Combinações descartadas</summary><div class="scroll"><table><tbody>${d.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${nf(v, 0)}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
+
+// ---------- arranjo "P/2* · S · P/2*" → porções do carretel para fora (notação do motor, arranjos.js do Inductor_Design) ----------
+// k = partes em série (N/k espiras cada, o resto na última); x = partes cortadas, ligadas em pinos livres do carretel;
+// p = ramos em paralelo (P‖2 ou P//2): cada ramo tem N espiras e leva I/p, todos nos mesmos pinos de início e fim.
+// O motor antigo repetia o nome sem "/k" ("S · P · S"): k = nº de vezes que o nome aparece.
+function lerArranjo(p) {
+  const m = p.magnetico, enr = p.enrolamentos;
+  const toks = String(m.arranjo || "").split(/\s*·\s*/).filter(Boolean).map((tok) => {
+    const r = tok.match(/^(.+?)(?:\/(\d+))?(?:(?:‖|\/\/)(\d+))?(\*)?$/) || [tok, tok];
+    return { tok, nome: r[1], k: +r[2] || 1, p: +r[3] || 1, x: !!r[4], i: enr.findIndex((w) => w.nome === r[1]) };
+  }).filter((t) => t.i >= 0);
+  if (!toks.length) enr.forEach((w, i) => toks.push({ tok: w.nome, nome: w.nome, k: 1, p: 1, x: false, i }));
+  enr.forEach((w, i) => {
+    const ti = toks.filter((t) => t.i === i), n = ti.length, x = n > 1 && ti.some((t) => t.x), N = +w.N || 0;
+    let rem = N;
+    ti.forEach((t, j) => {
+      t.j = j + 1; t.n = n; t.x = x && t.p === 1;
+      if (t.p > 1) { t.T = N; return; }
+      t.k = Math.max(t.k, n);
+      if (j === n - 1) t.T = rem; else { t.T = Math.max(1, Math.round(N / t.k)); rem -= t.T; }
+    });
+  });
+  return toks;
+}
+const ramos = (toks, i) => { const t = toks.find((x) => x.i === i); return t ? t.p : 1; };
+const cortado = (toks, i) => toks.some((t) => t.i === i && t.x);
+// pinos livres de um enrolamento cortado: os digitados em "Pinos livres", na ordem; o que faltar vira "P*1", "P*2"…
+function pinosLivres(i, n) {
+  const w = S.wind[i] || {}, l = String(w.pLiv || "").split(/[\s,;]+/).filter(Boolean);
+  return Array.from({ length: n }, (_, j) => ({ pino: l[j] || `${w.name}*${j + 1}`, falta: !l[j] }));
+}
+// pinos de cada porção: ramo = início e fim do enrolamento; cortada = parte j vai do livre j-1 ao livre j; contínua = só nas pontas
+function pinosPorcao(toks, t) {
+  const w = S.wind[t.i] || {}, ini = w.pIni || "", fim = w.pFim || "";
+  if (t.p > 1) return { a: ini, b: fim };
+  if (t.x) { const L = pinosLivres(t.i, t.n - 1).map((x) => x.pino); return { a: t.j === 1 ? ini : L[t.j - 2], b: t.j === t.n ? fim : L[t.j - 1] }; }
+  return { a: t.j === 1 ? ini : "", b: t.j === t.n ? fim : "" };
+}
+// arranjo com cada porção na cor do seu enrolamento (tabela de projetos)
+const arranjoCor = (p) => lerArranjo(p).map((t) => `<span class="arr-t" style="--c:${corEnr(t.i)}">${esc(t.tok)}</span>`).join(" · ");
+const rotPorcao = (t) => t.nome + (t.p > 1 ? "‖" + t.p : t.n > 1 ? "/" + t.k : "") + (t.x ? "*" : "");
 
 // ---------- corte da janela: núcleo inteiro à esquerda, meia janela ampliada à direita com cada espira ----------
 // A API devolve camadas por enrolamento, não por passo: as espiras por camada são refeitas aqui com a mesma regra
 // (largura útil × empacotamento ÷ Ø externo × paralelos) e conferidas contra as camadas do motor.
-const COR_ENR = ["#c8572a", "#009a42", "#d99a1e", "#546e7a", "#8e44ad", "#1e88e5"];
 function passosCorte(p) {
   const m = p.magnetico, core = CAT.nucleos.find((c) => c.nome === m.nucleo) || { b_mm: 10, h_mm: 5 }, C = S.cons;
   const larg = Math.max(0.1, core.b_mm - 2 * (C.margin || 0)), kp = C.kpack || 0.95;
@@ -763,14 +866,9 @@ function passosCorte(p) {
     const w = (CAT.fios[f.tipo] || []).find((x) => x.nome === f.nome) || {};
     return { d: w.dext_mm || 0.5, cu: f.tipo === "litz" ? (w.dext_mm || 0.5) * 0.85 : w.dcu_mm || 0.4 };
   };
-  const toks = String(m.arranjo || "").split(/\s*·\s*/).filter(Boolean).map((t) => { const [nome, k] = t.split("/"); return { nome, k: +k || 1, w: p.enrolamentos.findIndex((x) => x.nome === nome) }; });
-  if (!toks.length) p.enrolamentos.forEach((x, w) => toks.push({ nome: x.nome, k: 1, w }));
-  const resto = {}; // espiras ainda não colocadas de cada enrolamento
-  toks.forEach((t) => (resto[t.w] = p.enrolamentos[t.w].N));
-  const faltam = {}; toks.forEach((t) => (faltam[t.w] = (faltam[t.w] || 0) + 1));
-  const passos = toks.map((t) => {
-    const f = m.fios[t.w], D = fioD(f), foil = f.tipo === "foil", np = foil ? 1 : f.npar || 1;
-    const T = Math.round(resto[t.w] / faltam[t.w]); resto[t.w] -= T; faltam[t.w]--;
+  const passos = lerArranjo(p).map((t) => {
+    const f = m.fios[t.i], D = fioD(f), foil = f.tipo === "foil", np = foil ? 1 : f.npar || 1, T = t.T;
+    t.w = t.i;
     const tpl = foil ? 1 : Math.max(1, Math.floor((larg * kp) / (np * D.d)));
     const camadas = []; for (let r = T; r > 0; r -= tpl) camadas.push(Math.min(tpl, r));
     return { ...t, T, f, D, np, foil, tpl, camadas };
@@ -784,21 +882,33 @@ function corteSVG(p) {
   const fita = (C.ttape || 0.05) * (C.ntape || 0), fitaFim = (C.ttape || 0.05) * (C.nout || 0);
   const altura = passos.reduce((a, s, i) => a + s.camadas.length * s.D.d + (i < passos.length - 1 ? fita : fitaFim), 0);
   const gap = p.entreferro_mm;
-  // ---- direita: meia janela ampliada (perna central embaixo, camadas crescem para cima)
+  const corFita = S.folha && S.folha.corFita === "amarelo" ? "#f6b538" : "#7fb3d5"; // a cor escolhida na folha; "disponível" = azul-claro
+  // espessuras do núcleo, só como referência visual (o catálogo não traz as medidas): perna central redonda com a mesma
+  // área Ae (raio rc = √(Ae/π)); perna externa e tampas com cerca de 0,7·rc, como nos PQ, RM e ETD comuns
+  const rc = Math.sqrt((core.Ae_mm2 || 50) / Math.PI), tN = 0.7 * rc;
+  // ---- direita: meia janela ampliada (perna central embaixo, camadas crescem para cima). A janela usa o maior zoom que cabe;
+  // o espaço que sobra na altura é dividido entre perna externa (em cima) e perna central (embaixo) na proporção tN : rc,
+  // cada uma limitada à espessura estimada; o que passa da borda do quadro fica cortado
   const RX = 250, RW = 500, RY = 8, RH = 270, fl = 0.06 * b, tubo = 0.1 * h, folga = Math.max(0.12 * h, altura - h + 0.1 * h);
   const bw = b + 2 * fl, hw = h + tubo + folga, s = Math.min((RW - 40) / bw, (RH - 50) / hw);
-  const wx = RX + (RW - bw * s) / 2, wyB = RY + RH - 34, wyT = wyB - hw * s; // janela
+  const sobra = RH - hw * s, eTop = Math.min(tN * s, (sobra * tN) / (tN + rc)), eBot = Math.min(rc * s, (sobra * rc) / (tN + rc));
+  const wyT = RY + (sobra - eTop - eBot) / 2 + eTop, wyB = wyT + hw * s, wx = RX + (RW - bw * s) / 2; // janela
   const ux = wx + fl * s, uy0 = wyB - tubo * s; // início da área útil (sobre o tubo do carretel)
-  let o = `<rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" fill="#8d9399"/>
+  const nx0 = Math.max(RX, wx - tN * s), nx1 = Math.min(RX + RW, wx + bw * s + tN * s); // núcleo na horizontal (tampas)
+  let o = `<rect x="${RX}" y="${RY}" width="${RW}" height="${RH}" fill="#f4f6f8"/>
+    <rect x="${nx0}" y="${wyT - eTop}" width="${nx1 - nx0}" height="${eTop + hw * s + eBot}" fill="#8d9399"/>
     <rect x="${wx}" y="${wyT}" width="${bw * s}" height="${hw * s}" fill="#fff"/>
     <rect x="${wx}" y="${wyT}" width="${fl * s}" height="${hw * s}" fill="#dfe4ea"/><rect x="${wx + (fl + b) * s}" y="${wyT}" width="${fl * s}" height="${hw * s}" fill="#dfe4ea"/>
     <rect x="${wx}" y="${uy0}" width="${bw * s}" height="${tubo * s}" fill="#dfe4ea"/>
     <line x1="${ux}" x2="${ux + b * s}" y1="${uy0 - h * s}" y2="${uy0 - h * s}" stroke="#c62828" stroke-width="1.2" stroke-dasharray="5 4"/>`;
-  if (gap) o += `<line x1="${RX + RW / 2}" x2="${RX + RW / 2}" y1="${wyB}" y2="${RY + RH}" stroke="#fff" stroke-width="${Math.max(2, gap * s)}"/><text x="${RX + RW / 2 + 8}" y="${RY + RH - 10}" class="cz">gap ${nf(gap, 2)} mm</text>`;
+  if (eBot >= rc * s - 0.5) o += `<line x1="${nx0 - 6}" x2="${nx1 + 6}" y1="${wyB + eBot}" y2="${wyB + eBot}" stroke="#4a4f55" stroke-width=".8" stroke-dasharray="10 3 2 3"/>`; // eixo do núcleo
+  // entreferro: quadrado vermelho só na fenda sem ferrite (dentro da perna central, da janela até a borda do quadro), por cima da fenda branca
+  const gapQ = gap ? (() => { const gw = Math.max(2, gap * s), qy1 = Math.min(wyB + eBot, RY + RH) - 1; return `<rect x="${RX + RW / 2 - gw / 2 - 1}" y="${wyB + 0.75}" width="${gw + 2}" height="${qy1 - wyB - 0.75}" fill="none" stroke="#c62828" stroke-width="1.5"/>`; })() : "";
+  if (gap) o += `<line x1="${RX + RW / 2}" x2="${RX + RW / 2}" y1="${wyB}" y2="${wyB + eBot}" stroke="#fff" stroke-width="${Math.max(2, gap * s)}"/><text x="${RX + RW / 2 + Math.max(2, gap * s) / 2 + 12}" y="${wyB + Math.min(eBot - 6, 16)}" class="cz" style="fill:#fff">gap ${nf(gap, 2)} mm</text>` + gapQ;
   let y = uy0, nCirc = 0;
   const faixas = []; // altura (mm) de cada passo com a fita, para o núcleo inteiro e os números
   passos.forEach((st, i) => {
-    const cor = COR_ENR[st.w % COR_ENR.length], d = st.D.d * s, y0 = y;
+    const cor = corEnr(st.w), d = st.D.d * s, y0 = y;
     st.camadas.forEach((n) => {
       const ocup = st.foil ? b - 2 * mg : n * st.np * st.D.d, x0 = ux + mg * s, livre = (b - 2 * mg) * s - ocup * s;
       if (st.foil) o += `<rect x="${x0}" y="${y - d}" width="${(b - 2 * mg) * s}" height="${Math.max(1, st.D.cu * s)}" fill="${cor}"/>`;
@@ -807,7 +917,7 @@ function corteSVG(p) {
         const passo = C.fill === "even" && n > 1 ? (livre / (n - 1)) : 0;
         for (let k = 0; k < st.np; k++) {
           const cx = x0 + (j * st.np + k + 0.5) * d + j * passo, cy = y - d / 2;
-          if (nCirc++ < 3000) o += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(d / 2 - 0.3).toFixed(2)}" fill="#fff" stroke="${cor}" stroke-width=".8"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${((st.D.cu * s) / 2).toFixed(2)}" fill="${cor}"/>`;
+          if (nCirc++ < 3000) o += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${(d / 2 - 0.3).toFixed(2)}" fill="#e6ecf5" stroke="${cor}" stroke-width=".8"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${((st.D.cu * s) / 2).toFixed(2)}" fill="${cor}"/>`;
         }
       }
       y -= d;
@@ -815,13 +925,13 @@ function corteSVG(p) {
     o += `<rect x="${RX + 10}" y="${y}" width="5" height="${y0 - y}" fill="${cor}"/>`;
     faixas.push({ cor, mid: (y + y0) / 2, mm: (y0 - y) / s });
     const tf = (i < passos.length - 1 ? fita : fitaFim) * s;
-    if (tf > 0) { o += `<rect x="${ux}" y="${y - Math.max(1.2, tf)}" width="${b * s}" height="${Math.max(1.2, tf)}" fill="#f6b538"/>`; y -= tf; faixas[i].mm += tf / s; }
+    if (tf > 0) { o += `<rect x="${ux}" y="${y - Math.max(1.2, tf)}" width="${b * s}" height="${Math.max(1.2, tf)}" fill="${corFita}" stroke="#7a7f87" stroke-width=".5"/>`; y -= tf; faixas[i].mm += tf / s; }
   });
   // números dos passos: afastados ao menos 12 px, de baixo para cima
   let ultimo = Infinity;
-  faixas.forEach((f, i) => { const yy = Math.min(f.mid + 4, ultimo - 12); ultimo = yy; o += `<text x="${RX + 22}" y="${yy}" class="cz b">${i + 1}</text>`; });
+  faixas.forEach((f, i) => { const yy = Math.min(f.mid + 4, ultimo - 12); ultimo = yy; o += `<text x="${RX + 22}" y="${yy}" class="cz b" style="fill:${f.cor}">${i + 1}</text>`; });
   // ---- esquerda: núcleo inteiro (perna central na horizontal, janelas em cima e embaixo)
-  const lc = Math.sqrt(core.Ae_mm2 || 50), t = lc / 2, LX = 8, LW = 220, LH = 270;
+  const lc = 2 * rc, t = tN, LX = 8, LW = 220, LH = 270; // perna central e espessuras estimadas, como na vista ampliada
   const cw = bw + 2 * t, ch = 2 * hw + lc + 2 * t, k = Math.min((LW - 16) / cw, (LH - 40) / ch);
   const cx0 = LX + (LW - cw * k) / 2, cy0 = RY + (LH - 26 - ch * k) / 2, occ = Math.min(h, altura) * k;
   const jx = cx0 + t * k, jw = bw * k, jtY = cy0 + t * k, jbY = cy0 + (t + hw + lc) * k, legY = jtY + hw * k;
@@ -834,13 +944,13 @@ function corteSVG(p) {
   faixas.forEach((f) => { const hh = Math.min(f.mm, Math.max(0, hw - tubo - acc)) * k;
     o += `<rect x="${jx + fl * k}" y="${legY - tubo * k - acc * k - hh}" width="${b * k}" height="${hh}" fill="${f.cor}"/><rect x="${jx + fl * k}" y="${jbY + tubo * k + acc * k}" width="${b * k}" height="${hh}" fill="${f.cor}"/>`; acc += f.mm; });
   if (gap) o += `<line x1="${cx0 + (cw * k) / 2}" x2="${cx0 + (cw * k) / 2}" y1="${legY}" y2="${legY + lc * k}" stroke="#c62828" stroke-width="2"/>`;
-  o += `<text x="${LX + LW / 2}" y="${RY + LH - 10}" text-anchor="middle" class="cz">${esc(core.nome || p.magnetico.nucleo)}${gap ? " · gap " + nf(gap, 2) + " mm" : ""}</text>`;
-  o += `<text x="${RX + RW / 2}" y="${RY + RH + 18}" text-anchor="middle" class="cz">largura útil ${nf(b, 1)} mm · altura útil ${nf(h, 2)} mm (tracejado) · ocupada ${nf(altura, 2)} mm · perna central embaixo</text>`;
+  o += `<text x="${LX + LW / 2}" y="${RY + LH - 10}" text-anchor="middle" class="cz">${esc(core.nome || p.magnetico.nucleo)}${gap ? " · gap " + nf(gap, 2) + " mm" : ""}</text><text x="${LX + LW / 2}" y="${RY + LH + 18}" text-anchor="middle" class="cz">espessuras do núcleo estimadas</text>`;
+  o += `<text x="${RX + RW / 2}" y="${RY + RH + 18}" text-anchor="middle" class="cz">largura útil ${nf(b, 1)} mm · altura útil ${nf(h, 2)} mm (tracejado) · ocupada ${nf(altura, 2)} mm</text>`;
   return `<svg viewBox="0 0 ${RX + RW + 8} ${RY + RH + 26}" class="corte-svg" role="img" aria-label="Corte da janela: núcleo inteiro e meia janela ampliada com cada espira">${o}</svg>`;
 }
 function legendaCorte(p) {
   const { passos, confere } = passosCorte(p);
-  return `<ul class="leg-corte">${passos.map((st, i) => `<li><i style="background:${COR_ENR[st.w % COR_ENR.length]}"></i><b>${i + 1}. ${esc(st.nome)}${st.k > 1 ? "/" + st.k : ""}</b> ${st.T} esp. · ${esc(nomeFio(st.f))} · ${st.camadas.length} camada${st.camadas.length > 1 ? "s" : ""} [${st.camadas.join("+")}], máx. ${st.tpl}/camada</li>`).join("")}</ul>${confere ? "" : '<p class="nota">Camadas refeitas aqui diferem das do motor; vale a tabela de enrolamentos.</p>'}`;
+  return `<ul class="leg-corte">${passos.map((st, i) => `<li><i style="background:${corEnr(st.w)}"></i><b>${i + 1}. ${esc(rotPorcao(st))}</b> ${st.T} esp. · ${esc(nomeFio(st.f))} · ${st.camadas.length} camada${st.camadas.length > 1 ? "s" : ""} [${st.camadas.join("+")}], máx. ${st.tpl}/camada</li>`).join("")}</ul>${confere ? "" : '<p class="nota">Camadas refeitas aqui diferem das do motor; vale a tabela de enrolamentos.</p>'}`;
 }
 
 // ---------- folha de especificação: formulário N4-217 "Datasheet indutores" da Zagonel ----------
@@ -860,7 +970,10 @@ function faltam() {
   const F = S.folha, I = S.info, l = [];
   if (vz(I.codigo)) l.push("PN Zagonel");
   if (vz(I.rev)) l.push("revisão");
-  R.projetos[sel].enrolamentos.forEach((w, i) => { const wd = S.wind[i] || {}; if (vz(wd.pIni) || vz(wd.pFim)) l.push("pinos de " + w.nome); });
+  const pr = R.projetos[sel], toks = lerArranjo(pr);
+  pr.enrolamentos.forEach((w, i) => { const wd = S.wind[i] || {}, nc = toks.filter((t) => t.i === i && t.x).length;
+    if (vz(wd.pIni) || vz(wd.pFim)) l.push("pinos de " + w.nome);
+    if (nc > 1 && pinosLivres(i, nc - 1).some((x) => x.falta)) l.push("pinos livres de " + w.nome); });
   if (vz(F.dataPre)) l.push("data");
   if (vz(F.prep || I.projetista)) l.push("preparado por");
   if (vz(F.aprov)) l.push("aprovado por");
@@ -873,12 +986,14 @@ function desenhaPainel(p) {
   const txt = (k, rot, ph = "") => `<label>${rot}<input type="text" data-f="${k}" data-ir="${k}" value="${esc(F[k] ?? "")}" placeholder="${esc(ph)}"></label>`;
   const sim = (k, rot, cls = "larga") => `<label class="lin ${cls}"><input type="checkbox" data-f="${k}" data-ir="${k}" ${F[k] ? "checked" : ""}> ${rot}</label>`;
   const lista = (k, rot, ops) => `<label>${rot}<select data-f="${k}" data-ir="${k}">${ops.map(([v, t]) => `<option value="${v}"${F[k] === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>`;
-  const proj = (id, rot, v, ir = id) => `<button type="button" class="pf-proj" data-ir="${ir}" data-campo="${id}"><span>${rot}</span><b${vz(v) ? ' class="falta"' : ""}>${esc(vz(v) ? "falta" : v)}</b></button>`;
+  const proj = (id, rot, v, ir = id) => `<button type="button" class="pf-proj" data-ir="${ir}" data-campo="${id}"><span>${rot}</span><b title="${esc(vz(v) ? "" : v)}"${vz(v) ? ' class="falta"' : ""}>${esc(vz(v) ? "falta" : v)}</b></button>`;
   $("#painel-f").innerHTML = `
   <div class="pf-cab"><b>Dados da folha</b><span class="nota" id="pf-falta" role="status">${esc(textoFalta())}</span></div>
   <fieldset><legend>Do projeto</legend>
     <div class="larga pf-lista">${proj("i-codigo", "PN Zagonel", I.codigo)}${proj("i-rev", "Revisão", I.rev)}${proj("i-nome", "Descrição", I.nome || "automática")}
-      ${p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}; return proj("", "Pinos " + esc(w.nome), vz(wd.pIni) || vz(wd.pFim) ? "" : `${wd.pIni} - ${wd.pFim}`, "pinos" + i); }).join("")}</div>
+      ${p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}, nc = lerArranjo(p).filter((t) => t.i === i && t.x).length, L = nc > 1 ? pinosLivres(i, nc - 1) : [];
+        const ok = !(vz(wd.pIni) || vz(wd.pFim) || L.some((x) => x.falta));
+        return proj(vz(wd.pIni) || vz(wd.pFim) ? `w${i}-pIni` : L.some((x) => x.falta) ? `w${i}-pLiv` : `w${i}-pIni`, "Pinos " + esc(w.nome), ok ? `${wd.pIni} - ${wd.pFim}${L.length ? " · livres " + L.map((x) => x.pino).join(",") : ""}` : "", "pinos" + i); }).join("")}</div>
     <p class="nota larga">Estes vêm da aba Projeto; clique para editar lá.</p></fieldset>
   <fieldset><legend>Preenchimento</legend>
     <label>Data<input type="date" data-f="dataPre" data-ir="dataPre" value="${esc(dataISO(F.dataPre))}"></label>${txt("prep", "Preparado por", I.projetista || "nome")}<label class="larga">Aprovado por<input type="text" data-f="aprov" data-ir="aprov" value="${esc(F.aprov)}" placeholder="nome"></label></fieldset>
@@ -906,67 +1021,127 @@ function areaFio(f) { // mm² de cobre do fio inteiro (todos os paralelos)
 const fioForm = (f) => f.tipo === "round" ? `${f.npar} x #${f.awg}awg` : f.tipo === "foil" ? nomeFio(f) : `${f.npar || 1} x ${f.nome}`;
 function cabForm(pag) {
   if (pag === 1) return `<table class="ft cabf"><tbody>
-    <tr><td rowspan="2" class="lg"><img src="https://www.zagonel.com.br/images/Logo-Zagonel.svg" alt="Zagonel"></td><td class="c"><b>SISTEMA DE GESTÃO DA QUALIDADE ZAGONEL</b></td><td rowspan="2" class="c"><b>N4 – 217</b><br>Folha 1 de 3</td></tr>
+    <tr><td rowspan="2" class="lg"><img src="https://www.zagonel.com.br/images/Logo-Zagonel.svg" alt="Zagonel"></td><td class="c"><b>SISTEMA DE GESTÃO DA QUALIDADE ZAGONEL</b></td><td rowspan="2" class="c"><b>N4 – 217</b><br>Folha <span class="npg">1</span> de <span class="tpg">3</span></td></tr>
     <tr><td class="c"><b>FORMULÁRIO/REGISTRO E DESENHOS TÉCNICOS</b></td></tr>
     <tr><td colspan="3" class="c cinza"><b>DATASHEET INDUTORES</b></td></tr>
     <tr><td><b>Revisão:</b> 00</td><td><b>Data:</b> 01/12/2021</td><td><b>Doc. Origem:</b> N2-29 – Desenvolvimento Eletrônico</td></tr></tbody></table>`;
-  return `<p class="pcab"><span>N4-09 – Continuação – Execução do Projeto – Revisão 05</span><span>Página <b>${pag}</b> de <b>3</b></span></p>`;
+  return `<p class="pcab"><span>N4-09 – Continuação – Execução do Projeto – Revisão 05</span><span>Página <b class="npg">${pag}</b> de <b class="tpg">3</b></span></p>`;
 }
-function esquemaSVG(p) {
-  // 1º enrolamento à esquerda do núcleo, os demais à direita, colados nele como no N4-217 (22 unidades entre a bobina e o núcleo)
+function esquemaSVG(p, { cor: colorido = false } = {}) {
+  // 1º enrolamento à esquerda do núcleo, os demais à direita empilhados, todos colados nele (22 unidades entre a bobina e o núcleo).
+  // Na folha: preto, como o formulário. Na tela (colorido): cada enrolamento na sua cor e pinos em mono.
+  // Nas duas: série cortada (P/2*) com os pinos livres tracejados em cada junção (pino de verdade no carretel) e
+  // ramos em paralelo (P‖2) como bobinas lado a lado nos mesmos dois pinos. Série contínua (P/2) é desenhada inteira.
   const cu = S.folha && S.folha.fitaCobre, pc = cu ? String(S.folha.pinoCobre || "").trim() : "";
-  const n = p.enrolamentos.length, H = cu ? (pc ? 262 : 250) : 230, PASSO = 200, W = Math.max(760, 470 + (n - 2) * PASSO);
-  const xn = n > 1 ? W / 2 - (n - 2) * PASSO / 2 : W / 2; // centro do núcleo
+  const toks = lerArranjo(p), temTap = p.enrolamentos.some((w, i) => cortado(toks, i));
+  // geometria: bobina de 112 de altura (4 arcos de 28); o 1º enrolamento fica à esquerda do núcleo e os demais empilhados
+  // à direita, um embaixo do outro, todos encostados no núcleo (o núcleo cresce até cobrir a coluna inteira)
+  const n = p.enrolamentos.length, BOB = 112, VAO = 44, TOPO = 70, W = 760, xn = W / 2, RAMO = 34; // xn: centro do núcleo; RAMO: distância entre ramos
+  // colunas: até 4 enrolamentos, o 1º à esquerda e os outros à direita; com mais, os primeiros secundários à direita e os
+  // últimos (auxiliares) à esquerda, embaixo do 1º, para o desenho não ficar comprido demais
+  const outros = p.enrolamentos.map((w, i) => i).slice(1), nD = n <= 4 ? outros.length : Math.ceil(outros.length / 2);
+  const colE = n === 1 ? [] : [0, ...outros.slice(nD)], colD = n === 1 ? [0] : outros.slice(0, nD);
+  const nCol = Math.max(colE.length, colD.length), colH = nCol * BOB + (nCol - 1) * VAO, base = TOPO + colH; // base: fim das bobinas
+  const posY = (col, i) => TOPO + (colH - (col.length * BOB + (col.length - 1) * VAO)) / 2 + col.indexOf(i) * (BOB + VAO); // coluna centrada
+  const Hb = base + (cu ? (pc ? 80 : 68) : 48), H = Hb + (colorido ? 30 : 0) + (temTap ? (colorido ? 20 : 30) : 0);
+  const tinta = "#212121", M = colorido ? ' class="m"' : "";
   let o = `<text x="${xn}" y="26" text-anchor="middle" font-size="22">${esc(p.magnetico.nucleo)}</text>`;
   p.enrolamentos.forEach((w, i) => {
-    const wd = S.wind[i] || {}, xb = n === 1 ? W / 2 : i === 0 ? xn - 44 : xn + 44 + (i - 1) * PASSO, lado = i === 0 && n > 1 ? 1 : -1;
-    let d = `M${xb} 70`;
-    for (let k = 0; k < 4; k++) d += ` a 16 14 0 0 ${lado > 0 ? 1 : 0} 0 28`; // bobina: 4 arcos
-    o += `<path d="${d}" fill="none" stroke="#212121" stroke-width="2"/>`;
-    const xp = xb - lado * 60;
-    o += `<path d="M${xp} 60 H${xb} V70 M${xb} 182 V192 H${xp}" fill="none" stroke="#212121" stroke-width="1.5"/>`;
-    o += `<text x="${xp - lado * 6}" y="64" text-anchor="${lado > 0 ? "end" : "start"}" font-size="16">${esc(wd.pIni || "?")}</text><text x="${xp - lado * 6}" y="197" text-anchor="${lado > 0 ? "end" : "start"}" font-size="16">${esc(wd.pFim || "?")}</text>`;
-    o += `<circle cx="${xb - lado * 10}" cy="78" r="4" fill="#212121"/>`; // ponto do lado dos terminais, fora das espiras (que abaulam para o núcleo)
-    o += `<text x="${xp - lado * 6}" y="118" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(w.nome)}, ${esc(w.N)}T</text><text x="${xp - lado * 6}" y="140" text-anchor="${lado > 0 ? "end" : "start"}" font-size="17">${esc(fioForm(p.magnetico.fios[i]))}</text>`;
+    const esq = colE.includes(i), wd = S.wind[i] || {}, xb = n === 1 ? W / 2 : esq ? xn - 44 : xn + 44, lado = esq ? 1 : -1;
+    const y0 = posY(esq ? colE : colD, i); // topo desta bobina
+    const c = colorido ? corEnr(i) : tinta, ta = lado > 0 ? "end" : "start", r = ramos(toks, i);
+    const xr = (k) => xb - lado * RAMO * k; // bobina do ramo k (0 = junto ao núcleo), as outras para fora
+    const xp = xb - lado * (60 + RAMO * (r - 1)), yI = y0 - 10, yF = y0 + BOB + 10, xFora = xr(r - 1);
+    for (let k = 0; k < r; k++) {
+      let d = `M${xr(k)} ${y0}`;
+      for (let a = 0; a < 4; a++) d += ` a 16 14 0 0 ${lado > 0 ? 1 : 0} 0 28`; // bobina: 4 arcos
+      o += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${colorido ? 2.4 : 2}"/>`;
+      o += `<path d="M${xr(k)} ${yI} V${y0} M${xr(k)} ${y0 + BOB} V${yF}" fill="none" stroke="${tinta}" stroke-width="1.5"/>`;
+      o += `<circle cx="${xr(k) - lado * 10}" cy="${y0 + 8}" r="4" fill="${tinta}"/>`; // ponto do lado dos terminais, fora das espiras (que abaulam para o núcleo)
+    }
+    o += `<path d="M${xp} ${yI} H${xb} M${xb} ${yF} H${xp}" fill="none" stroke="${tinta}" stroke-width="1.5"/>`;
+    if (colorido) o += `<circle cx="${xp}" cy="${yI}" r="4" fill="#fff" stroke="${tinta}" stroke-width="1.5"/><circle cx="${xp}" cy="${yF}" r="4" fill="#fff" stroke="${tinta}" stroke-width="1.5"/>`;
+    const dx = colorido ? 10 : 6;
+    o += `<text x="${xp - lado * dx}" y="${yI + 4}"${M} text-anchor="${ta}" font-size="16">${esc(wd.pIni || "?")}</text><text x="${xp - lado * dx}" y="${yF + 5}"${M} text-anchor="${ta}" font-size="16">${esc(wd.pFim || "?")}</text>`;
+    // série cortada: pino livre tracejado em cada junção, à altura das espiras acumuladas
+    const partes = toks.filter((t) => t.i === i && t.x), livres = pinosLivres(i, Math.max(0, partes.length - 1));
+    let acc = 0;
+    const yt = partes.slice(0, -1).map((t) => y0 + (BOB * (acc += t.T)) / (+w.N || 1));
+    yt.forEach((y, j) => {
+      o += `<path d="M${xFora} ${y} H${xp}" stroke="${tinta}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+      if (colorido) o += `<circle cx="${xp}" cy="${y}" r="4" fill="#fff" stroke="${tinta}" stroke-width="1.5"/>`;
+      o += `<text x="${xp - lado * dx}" y="${y + 5}"${M} text-anchor="${ta}" font-size="15">${esc(livres[j].pino)}</text>`;
+    });
+    const esp = colorido ? ` · ${esc(w.N)} esp.${r > 1 ? " cada" : ""}` : `, ${esc(w.N)}T${r > 1 ? " cada" : ""}`;
+    const rot = `${esc(w.nome)}${r > 1 ? " ‖" + r : ""}${esp}`, corRot = colorido ? ` style="fill:${c};font-weight:600"` : "";
+    if (yt.length) { // com pinos extras, uma linha só (o fio está na legenda do corte), no maior vão entre os pinos
+      const ys = [yI + 4, ...yt.map((y) => y + 5), yF + 5];
+      let g = 0; for (let j = 1; j < ys.length - 1; j++) if (ys[j + 1] - ys[j] > ys[g + 1] - ys[g]) g = j;
+      o += `<text x="${xp - lado * dx}" y="${(ys[g] + ys[g + 1]) / 2 + 3}" text-anchor="${ta}" font-size="16"${corRot}>${rot}</text>`;
+    } else o += `<text x="${xp - lado * dx}" y="${y0 + 48}" text-anchor="${ta}" font-size="17"${corRot}>${rot}</text><text x="${xp - lado * dx}" y="${y0 + 70}" text-anchor="${ta}" font-size="${colorido ? 15 : 17}"${M}>${esc(fioForm(p.magnetico.fios[i]))}</text>`;
   });
-  if (n > 1) o += `<path d="M${xn - 6} 70 V182 M${xn + 6} 70 V182" stroke="#212121" stroke-width="2"/>`;
-  else o += `<path d="M${W / 2 - 44} 70 V182 M${W / 2 - 34} 70 V182" stroke="#212121" stroke-width="2"/>`;
+  if (n > 1) o += `<path d="M${xn - 6} ${TOPO} V${base} M${xn + 6} ${TOPO} V${base}" stroke="${tinta}" stroke-width="2"/>`;
+  else o += `<path d="M${W / 2 - 44} ${TOPO} V${base} M${W / 2 - 34} ${TOPO} V${base}" stroke="${tinta}" stroke-width="2"/>`;
   if (cu) { // fita de cobre em volta do núcleo e das bobinas; se ligada, sai num pino do lado direito, abaixo dos outros
-    const xL = (n > 1 ? xn : W / 2) - 74, xR = (n > 1 ? xn + 44 + (n - 2) * PASSO : W / 2) + 30, yB = pc ? 222 : 210;
+    const rE = Math.max(1, ...colE.map((i) => ramos(toks, i))), rD = Math.max(1, ...colD.map((i) => ramos(toks, i))); // ramos em paralelo alargam o quadrado
+    const xL = xn - 74 - RAMO * (rE - 1), xR = xn + 74 + RAMO * (rD - 1), yP = base + 28, yB = pc ? base + 40 : base + 28;
     o += `<g data-ir="fitaCobre"><rect x="${xL}" y="38" width="${xR - xL}" height="${yB - 38}" fill="none" stroke="#c8743c" stroke-width="4"/>`;
-    if (pc) o += `<path d="M${xR - 30} 210 H${xR + 30}" stroke="#212121" stroke-width="1.5"/><text x="${xR + 36}" y="215" font-size="16">${esc(pc)}</text>`;
-    o += `<path d="M${xL + 40} ${yB + 2} L${xL + 56} ${yB + 18}" stroke="#212121" stroke-width="1.5"/><text x="${xL + 60}" y="${yB + 26}" font-size="15">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
+    if (pc) o += `<path d="M${xR - 30} ${yP} H${xR + 30}" stroke="${tinta}" stroke-width="1.5"/><text x="${xR + 36}" y="${yP + 5}" font-size="16">${esc(pc)}</text>`;
+    o += `<path d="M${xL + 40} ${yB + 2} L${xL + 56} ${yB + 18}" stroke="${tinta}" stroke-width="1.5"/><text x="${xL + 60}" y="${yB + 26}" font-size="15">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
   }
-  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg esq" role="img" aria-label="Diagrama esquemático dos enrolamentos com pinos e polaridade">${o}</svg>`;
+  if (colorido) o += `<text x="${W / 2}" y="${Hb + 14}" text-anchor="middle" class="m" font-size="14" style="fill:#4a4f55">${esc(p.magnetico.nucleo)} · ${esc(p.magnetico.material)} · L = ${nf(S.op.L, 1)} µH · AL ${nf(p.AL_nH, 0)} nH/esp²</text>`;
+  if (temTap) o += colorido ? `<text x="${W / 2}" y="${Hb + 38}" text-anchor="middle" class="m" font-size="13" style="fill:#4a4f55">pinos livres extras (tracejado): fim de uma parte e início da seguinte</text>`
+    : `<text x="${W / 2}" y="${Hb + 20}" text-anchor="middle" font-size="15">EXTRA FREE PINS (DASHED) / PINOS LIVRES EXTRAS (TRACEJADO)</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg esq" style="--h:${H}" role="img" aria-label="Diagrama esquemático dos enrolamentos com pinos e polaridade">${o}</svg>`;
 }
 function camadasSVG(p) {
-  // corte do carretel como no N4-217: flanges dos dois lados, carretel embaixo, enrolamentos empilhados na ordem do arranjo e fita sobre cada um
-  const toks = String(p.magnetico.arranjo || "").split(/\s+/).filter((t) => /[A-Za-z0-9]/.test(t));
-  const cu = S.folha && S.folha.fitaCobre, pc = cu ? String(S.folha.pinoCobre || "").trim() : "";
-  const W = 760, x0 = 190, x1 = 570, fl = 16, ht = 6, top = cu ? 34 : 24, bot = cu ? 52 : 20;
-  const hb = toks.length > 3 ? 28 : 40, fs = hb > 30 ? 20 : 17, ty = Math.round(hb / 2 + fs * 0.35); // camadas mais baixas quando são muitas, para caber na folha
-  const fita = (k) => S.cons.ntape > 0 || k === toks.length - 1;
-  const hEnr = toks.reduce((a, t, k) => a + hb + (fita(k) ? ht + 4 : 4), 0);
-  const H = top + hEnr + hb + bot, yBase = H - bot - hb;
-  let o = `<rect x="${x0 - fl}" y="${top - 8}" width="${fl}" height="${H - bot - top + 8}" fill="#fff" stroke="#000" stroke-width="2"/>
-    <rect x="${x1}" y="${top - 8}" width="${fl}" height="${H - bot - top + 8}" fill="#fff" stroke="#000" stroke-width="2"/>
-    <rect x="${x0}" y="${yBase}" width="${x1 - x0}" height="${hb}" fill="#fff" stroke="#000" stroke-width="2"/>
-    <text x="${(x0 + x1) / 2}" y="${yBase + ty}" text-anchor="middle" font-size="${fs}">BOBBIN</text>`;
+  // diagrama de camadas no desenho de referência da Zagonel: carretel preto (flanges e base), núcleo cinza, fita de cobre rosa,
+  // cada um com o anel amarelo da fita que o cobre; enrolamentos brancos empilhados do carretel para fora, com fio e nome
+  // ("1#22AWG PRIMARY-1"), e fita amarela sobre cada um. Setas vermelhas partem de cada fita até o rótulo TAPE.
+  const m = p.magnetico, toks = lerArranjo(p), F = S.folha || {};
+  const cu = !!F.fitaCobre, pc = cu ? String(F.pinoCobre || "").trim() : "", fn = F.fitaNucleo !== false;
+  const VERM = "#e0262b", AMAR = "#f6d21e", ROSA = "#f4a6a6";
+  const seta = (xa, y, xb) => `<path d="M${xa} ${y} H${xb - 12}" stroke="${VERM}" stroke-width="2"/><path d="M${xb} ${y} l-14 -6 v12 Z" fill="${VERM}"/>`;
+  const fioCurto = (f) => !f ? "" : f.tipo === "round" ? `${f.npar || 1}#${f.awg}AWG` : f.tipo === "foil" ? `FOIL ${nf(f.t_mm, 2)}MM` : `${f.npar || 1}#${f.tipo === "litz" ? "LITZ" : "TIW"} ${f.nome}`;
+  const n = toks.length, hb = n > 3 ? 30 : 40, ht = 7, gap = 5; // altura de cada enrolamento, da fita e o vão entre eles
+  const fita = (k) => S.cons.ntape > 0 || k === n - 1;
+  const hEnr = toks.reduce((a, t, k) => a + hb + gap + (fita(k) ? ht + gap : 0), 0) + 8;
+  // camadas de dentro para fora: [lados, embaixo] de cada uma (embaixo maior quando leva o nome)
+  const FL = 34, BB = 32, G = 22, GB = 28, AN = 6, C = 22, CB = 28;
+  const fora = G + (fn ? AN : 0) + (cu ? C + AN : 0), foraB = BB + GB + (fn ? AN : 0) + (cu ? CB + AN : 0);
+  const xa0 = 232, xa1 = 528, W = 760, yWin = 10 + fora, yBase = yWin + hEnr, H = yBase + foraB + 10;
+  const xTxt = xa1 + FL + fora + 30; // ponta das setas; o texto TAPE vem logo depois
+  const tapeTxt = (y) => `<text x="${xTxt + 8}" y="${y + 7}" font-size="20">TAPE</text>`;
+  // caixas de fora para dentro
+  let bx0 = xa0 - FL, bx1 = xa1 + FL, by0 = yWin, by1 = yBase + BB; // carretel
+  const gx0 = bx0 - G, gx1 = bx1 + G, gy0 = by0 - G, gy1 = by1 + GB; // núcleo
+  const nx0 = gx0 - (fn ? AN : 0), nx1 = gx1 + (fn ? AN : 0), ny0 = gy0 - (fn ? AN : 0), ny1 = gy1 + (fn ? AN : 0); // fita no núcleo
+  const cx0 = nx0 - C, cx1 = nx1 + C, cy0 = ny0 - C, cy1 = ny1 + CB; // fita de cobre
+  let o = "", setas = "";
+  if (cu) {
+    o += `<g data-ir="fitaCobre"><rect x="${cx0 - AN / 2}" y="${cy0 - AN / 2}" width="${cx1 - cx0 + AN}" height="${cy1 - cy0 + AN}" fill="${ROSA}" stroke="${AMAR}" stroke-width="${AN}"/>
+      <text x="${(cx0 + cx1) / 2}" y="${cy1 - 8}" text-anchor="middle" font-size="17">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
+    setas += seta(cx1 + AN / 2, cy1 - 6, xTxt) + tapeTxt(cy1 - 6); // fita sobre a de cobre
+  }
+  if (fn) { o += `<rect data-ir="fitaNucleo" x="${nx0 + AN / 2}" y="${ny0 + AN / 2}" width="${nx1 - nx0 - AN}" height="${ny1 - ny0 - AN}" fill="none" stroke="${AMAR}" stroke-width="${AN}"/>`; setas += seta(nx1 - AN / 2, ny1 - 14, xTxt) + tapeTxt(ny1 - 14); }
+  o += `<rect x="${gx0}" y="${gy0}" width="${gx1 - gx0}" height="${gy1 - gy0}" fill="#7d7f82"/>
+    <text x="${(gx0 + gx1) / 2}" y="${gy1 - 8}" text-anchor="middle" font-size="18" style="fill:#2b2b2b">CORE</text>
+    <rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" fill="#000"/>
+    <rect x="${xa0}" y="${yWin}" width="${xa1 - xa0}" height="${hEnr}" fill="#fff"/>
+    <text x="${(bx0 + bx1) / 2}" y="${by1 - 9}" text-anchor="middle" font-size="18" style="fill:#fff">BOBBIN</text>`;
   let y = yBase;
   toks.forEach((t, k) => {
-    y -= 4 + hb;
-    o += `<rect x="${x0 + 3}" y="${y}" width="${x1 - x0 - 6}" height="${hb}" fill="#fff" stroke="#000" stroke-width="1.5"/>
-      <text x="${(x0 + x1) / 2}" y="${y + ty}" text-anchor="middle" font-size="${fs}">${esc(t.toUpperCase())}</text>`;
+    y -= gap + hb;
+    const nome = `${String(t.nome).toUpperCase()}-${t.j}`, extra = t.p > 1 ? ` ‖${t.p}` : t.x ? " *" : "";
+    o += `<rect x="${xa0 + 4}" y="${y}" width="${xa1 - xa0 - 8}" height="${hb}" fill="#fff" stroke="#000" stroke-width="1.5"/>
+      <text x="${(xa0 + xa1) / 2}" y="${y + hb / 2 + 7}" text-anchor="middle"><tspan font-size="14">${esc(fioCurto(m.fios[t.i]))} </tspan><tspan font-size="20">${esc(nome)}</tspan><tspan font-size="14">${esc(extra)}</tspan></text>`;
     if (fita(k)) {
-      y -= ht;
-      o += `<rect x="${x0 + 3}" y="${y}" width="${x1 - x0 - 6}" height="${ht}" fill="#f6b538" stroke="#000" stroke-width=".8"/>
-        <path d="M${x1 + fl} ${y + ht / 2} H${x1 + fl + 46}" stroke="#000" stroke-width="2"/><path d="M${x1 + fl + 44} ${y + ht / 2 - 7} L${x1 + fl + 58} ${y + ht / 2} L${x1 + fl + 44} ${y + ht / 2 + 7} Z" fill="#000"/>
-        <text x="${x1 + fl + 66}" y="${y + ht / 2 + 7}" font-size="20">TAPE</text>`;
+      y -= gap + ht;
+      o += `<rect data-ir="fitaBobina" x="${xa0 + 4}" y="${y}" width="${xa1 - xa0 - 8}" height="${ht}" fill="${AMAR}" stroke="#000" stroke-width="1"/>`;
+      setas += seta(xa1 - 6, y + ht / 2, xTxt) + tapeTxt(y + ht / 2); // a seta parte da própria fita
     }
   });
-  if (cu) o += `<g data-ir="fitaCobre"><rect x="${x0 - fl - 14}" y="${top - 22}" width="${x1 - x0 + 2 * fl + 28}" height="${H - bot - top + 36}" fill="none" stroke="#c8743c" stroke-width="4"/>
-    <text x="${(x0 + x1) / 2}" y="${H - 10}" text-anchor="middle" font-size="16">COPPER TAPE${pc ? " TO PIN " + esc(pc) : ""}</text></g>`;
-  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Winding layer diagram / Diagrama das camadas: carretel embaixo, enrolamentos na ordem do arranjo, fita sobre cada um">${o}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" class="fsvg" role="img" aria-label="Winding layer diagram / Diagrama das camadas: carretel, núcleo e fita de cobre, enrolamentos na ordem do arranjo e fita sobre cada um">${o}${setas}</svg>`;
 }
 // vistas do carretel: as do fornecedor, anexadas por núcleo (E.desenhos), ou o desenho de referência do fabricante publicado com o motor
 const VISTAS = [["frente", "Front View:"], ["lado", "Side View:"], ["topo", "Top View:"], ["base", "Bottom View:"]];
@@ -1024,7 +1199,10 @@ function desenhaPaginas() {
   const box = $("#folha"), p = R.projetos[sel], m = p.magnetico, I = S.info, F = S.folha;
   const core = CAT.nucleos.find((c) => c.nome === m.nucleo) || {}, mat = CAT.materiais.find((x) => x.nome === m.material) || {};
   const desc = I.nome || `INDUTOR ${nf(S.op.L, 0)}uH ${m.nucleo}`;
-  const estrut = p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}, f = m.fios[i], a = areaFio(f); return `<tr><td><b>${esc(w.nome)}</b></td><td class="c">${esc(wd.pIni || "")}</td><td class="c">${esc(wd.pFim || "")}</td><td class="c">${esc(fioForm(f))}${codFio(f) ? `<br><small>${esc(codFio(f))}</small>` : ""}</td><td class="c">${a === null ? "" : nf(a, 3)}</td><td class="c">${esc(w.N)}</td>
+  const toks = lerArranjo(p);
+  const estrut = p.enrolamentos.map((w, i) => { const wd = S.wind[i] || {}, f = m.fios[i], r = ramos(toks, i), a = areaFio(f), nc = toks.filter((t) => t.i === i && t.x).length;
+    const liv = nc > 1 ? `<br><small>livres / free: ${esc(pinosLivres(i, nc - 1).map((x) => x.pino).join(", "))}</small>` : "";
+    return `<tr><td><b>${esc(w.nome)}</b></td><td class="c">${esc(wd.pIni || "")}</td><td class="c">${esc(wd.pFim || "")}${liv}</td><td class="c">${esc(fioForm(f))}${r > 1 ? `<br><small>${r} parallel branches / ramos em paralelo</small>` : ""}${codFio(f) ? `<br><small>${esc(codFio(f))}</small>` : ""}</td><td class="c">${a === null ? "" : nf(a * r, 3)}</td><td class="c">${esc(w.N)}${r > 1 ? ` <small>×${r}</small>` : ""}</td>
     <td>${chk("fita" + i, "Yes / Sim")}</td><td>${chk("tuboI" + i, "Yes / Sim")}</td><td>${chk("tuboF" + i, "Yes / Sim")}</td></tr>`; }).join("");
   box.innerHTML = `
   <article class="folha"><div class="pg">
@@ -1085,16 +1263,29 @@ function desenhaPaginas() {
     <table class="ft"><tbody><tr><td class="c"><b>APPROVAL SIGNATURE / ASSINATURAS DE APROVAÇÃO:</b></td></tr>
       <tr><td class="ass"><span></span><b>Ass.: (Prepared by / Preparado por)</b><span></span><b>Ass.: (Approved by / Aprovado por)</b></td></tr></tbody></table>
   </div></article>`;
+  if (!$("#v-folha").hidden) ajustaImpressao(); // na tela, as folhas já aparecem divididas como saem no PDF
 }
-// Antes de imprimir: mede cada folha com o leiaute da impressão (A4 sem margem de página, para o navegador não imprimir endereço e data; a margem de 12 mm é o padding de .pg: 186 × 273 mm úteis) e reduz a que passar,
-// para não sobrar uma linha numa página quase em branco (3 ou mais enrolamentos alongam a folha 2).
+// Antes de imprimir: mede cada folha com o leiaute da impressão (A4 sem margem de página, para o navegador não imprimir endereço e data; a margem de 12 mm é o padding de .pg: 186 × 273 mm úteis).
+// A folha do esquema elétrico nunca é reduzida: o esquema cresce com o número de enrolamentos e mantém a escala; os quadros do fim
+// dela que não couberem passam para uma folha de continuação logo depois, e a numeração "Página N de T" é refeita.
+// As outras folhas que passarem são reduzidas, para não sobrar uma linha numa página quase em branco.
 function ajustaImpressao() {
-  const pgs = document.querySelectorAll("#folha .pg"), lim = (273 * 96 / 25.4) * 0.98, raiz = document.documentElement;
-  if (!pgs.length) return;
+  const box = $("#folha"), lim = (273 * 96 / 25.4) * 0.98, raiz = document.documentElement;
+  if (!box.querySelector(".pg")) return;
   raiz.classList.add("imp");
+  const pe = box.querySelector(".fsvg.esq") && box.querySelector(".fsvg.esq").closest(".pg");
+  if (pe && pe.getBoundingClientRect().height > lim && pe.children.length > 2) {
+    const nova = document.createElement("div");
+    nova.className = "pg"; nova.innerHTML = cabForm(2); // o número certo entra abaixo
+    pe.after(nova);
+    const cab = nova.firstElementChild;
+    while (pe.getBoundingClientRect().height > lim && pe.children.length > 2) cab.after(pe.lastElementChild);
+  }
+  const pgs = box.querySelectorAll(".pg");
+  pgs.forEach((pg, i) => { pg.querySelectorAll(".npg").forEach((e) => (e.textContent = i + 1)); pg.querySelectorAll(".tpg").forEach((e) => (e.textContent = pgs.length)); });
   pgs.forEach((pg) => {
     pg.style.removeProperty("--z");
-    if (pg.getBoundingClientRect().height <= lim) return;
+    if (pg === pe || pg.getBoundingClientRect().height <= lim) return;
     // reduzir também alarga o texto (quebra menos linha), então a altura não cai na mesma proporção: busca binária
     let lo = 0.5, hi = 1;
     for (let k = 0; k < 8; k++) { const z = (lo + hi) / 2; pg.style.setProperty("--z", z); if (pg.getBoundingClientRect().height <= lim) lo = z; else hi = z; }
@@ -1110,6 +1301,7 @@ $("#painel-f").addEventListener("input", (e) => {
   else return;
   grava(K_PROJ, S);
   desenhaPaginas();
+  if (/^(corFita|fitaCobre|pinoCobre)$/.test(t.dataset.f || "")) desenhaRes(); // o corte e o esquema da aba Projeto usam estes campos
   $("#pf-falta").textContent = textoFalta();
 });
 $("#painel-f").addEventListener("click", (e) => { // campos que vêm da aba Projeto
@@ -1163,7 +1355,7 @@ async function autoteste() {
   log(`conferência Bpk <= Bmax em todos: ${bOk ? "ok" : "FALHOU"}`);
   desenhaFolha();
   const pgs = document.querySelectorAll("#folha .pg").length, linhasEnr = document.querySelectorAll("#folha .ft tbody tr td b").length;
-  log(`conferência datasheet N4-217 com 3 folhas: ${pgs === 3 ? "ok" : "FALHOU (" + pgs + ")"}`);
+  log(`conferência datasheet N4-217 com 3 folhas ou mais: ${pgs >= 3 ? "ok" : "FALHOU (" + pgs + ")"} (${pgs})`);
   log(`resumo: autoteste concluído`);
 }
 
@@ -1185,12 +1377,14 @@ const DICAS = {
   "opt-K": "Fios mantidos por enrolamento após a poda. Mais = busca mais ampla e mais lenta.",
   "opt-tolS": "Desvio aceito na relação de espiras dos enrolamentos de potência.",
   "opt-tolA": "Desvio aceito na relação de espiras dos auxiliares.",
+  "opt-ligExt": "Além do fio contínuo, testa P/2* (partes cortadas, cada uma termina num pino livre do carretel; mesmo resultado elétrico) e P‖2 S P‖2 (ramos de N espiras cada, em paralelo no mesmo par de pinos, cada um com metade da corrente).",
   "w-L": "Indutância de dispersão. Só conta com 2 ou mais enrolamentos.",
   "w-M": "Dificuldade de montar: fios em paralelo, litz, folha, porções intercaladas, camadas, entreferro acima de 1,5 mm, janela acima de 95 %.",
 };
 const DICAS_ENR = {
   N: "Só a relação entre enrolamentos conta; o motor acha as espiras.",
   ipk: "Maior |i| no período, pior caso, no próprio enrolamento.",
+  pLiv: "Só para série cortada (P/2*): pinos livres onde uma parte termina e a seguinte começa, em ordem. Ex.: 3,4.",
   forma: "Triangular: buck, boost. Dente de serra: flyback. Quadrada ±: ponte. Senoide: LLC, ressonante.",
 };
 const dica = (t) => `<button type="button" class="dica" data-dica="${esc(t)}" aria-label="${esc(t)}">!</button>`;
