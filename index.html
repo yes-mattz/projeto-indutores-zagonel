@@ -251,7 +251,13 @@ svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--s
 @media(max-width:600px){.pg{padding:14px 10px}.ft{font-size:12px}}
 .folha-ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
 .folha-ctl label{min-width:170px}
+nav button[data-aviso]::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:7px;background:var(--amarelo)}
+nav button[data-aviso=erro]::after{background:#ef5350;box-shadow:0 0 0 2px #fff}
+.api-aviso{border-left:4px solid var(--verde);background:var(--pan);padding:10px 12px;overflow-wrap:anywhere}
+.api-aviso[data-e=aviso]{border-color:var(--amarelo)}.api-aviso[data-e=erro]{border-color:var(--erro)}.api-aviso[data-e=espera]{border-color:var(--rule)}
+.api-aviso p{margin:4px 0 0}.api-aviso h3{font-size:13px;margin:12px 0 0}.api-aviso ul{margin:4px 0 0;padding-left:18px}
 .sobre{max-width:70ch;display:flex;flex-direction:column;gap:12px}
+.sobre h2:not(:first-child){margin-top:12px}.sobre p,.sobre>ul{margin:0}.sobre>ul{padding-left:18px;display:flex;flex-direction:column;gap:4px}
 @media print{html,body{height:auto;display:block;background:#fff}.so-tela,.vz-acoes,.vz-vazio .bt{display:none!important}.vz-vazio{border:0;color:transparent}.app,.fixa,.folha-ctl,.vista:not(#v-folha){display:none!important}main{overflow:visible}.pagina{padding:0}.folha{gap:0}.pg{box-shadow:none;max-width:none;padding:12mm;gap:8px;break-after:page}.pg:last-child{break-after:auto}.pg>*{zoom:var(--z,1)}.ft th,.ft td{padding:2px 5px}.fsvg.esq{max-height:calc(var(--h,230) * .2mm)}.painel-f{display:none!important}.folha-grade{display:block}.fv{border-bottom-color:transparent}.fv.falta{background:none}.folha [data-ir]:hover{outline:0}@page{size:A4;margin:0}}
 </style>
 </head>
@@ -384,10 +390,23 @@ svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--s
 <!-- SOBRE -->
 <section class="vista" id="v-sobre" hidden><div class="pagina">
   <div class="sobre">
-    <h2>De onde vêm os números</h2>
-    <p>Motor: Otimizador de Magnéticos, Prof. Renan Duarte (GEDRE/UFSM), via API pública em <a href="https://duarterr.github.io/Inductor_Design/" target="_blank" rel="noopener">duarterr.github.io/Inductor_Design</a>. Roda no navegador; nada vai para servidor. Sem internet, não calcula.</p>
-    <p>Modelos: Dowell por harmônico (cobre), iGSE com curvas de datasheet (núcleo), entreferro com espraiamento, dispersão 1D, ΔT por convecção natural. No refino 2D e no somente 2D, o cobre, o entreferro e a dispersão vêm do modelo de campo em camadas (tese de Ewald) e o ΔT, da rede térmica. A temperatura do cobre e do núcleo sai do cálculo, a partir da T ambiente.</p>
-    <p>Modelo em validação: perdas e ΔT servem para comparar projetos, não para prever a bancada.</p>
+    <h2>O que esta página faz</h2>
+    <p>Ela testa combinações de núcleo, material, espiras e fio para o indutor ou transformador que você descreveu, usando só os itens marcados na aba Estoque. As combinações que respeitam os limites aparecem na aba Projeto, da maior para a menor nota. A que você escolher preenche a folha de especificação.</p>
+    <h2>Quem faz o cálculo</h2>
+    <p>O cálculo é do <a href="https://duarterr.github.io/Inductor_Design/" target="_blank" rel="noopener">Otimizador de Magnéticos</a>, desenvolvido pelo Prof. Renan Duarte (GEDRE/UFSM). A página carrega esse motor direto do site dele, por isso precisa de internet. As contas rodam no seu navegador, e os dados do projeto não são enviados a nenhum servidor.</p>
+    <h2>Como cada resultado é calculado</h2>
+    <ul>
+      <li><b>Perda no cobre:</b> método de Dowell, aplicado a cada harmônico da corrente.</li>
+      <li><b>Perda no núcleo:</b> método iGSE, com as curvas de perda do datasheet do material.</li>
+      <li><b>Entreferro:</b> calculado para chegar à indutância pedida, já considerando o campo que se espalha ao redor dele.</li>
+      <li><b>Temperatura:</b> parte da T ambiente que você informa e soma o aquecimento causado pelas perdas do cobre e do núcleo.</li>
+    </ul>
+    <p>Esses são os modelos 1D, mais simples e rápidos. Os modos com 2D recalculam a perda no cobre, o entreferro, a dispersão e a temperatura com um modelo mais detalhado, da tese de Ewald, que inclui o aquecimento do fio perto do entreferro. O modo é escolhido na aba Projeto, em “Limites, construção e busca”.</p>
+    <h2>Até onde confiar nos resultados</h2>
+    <p>Use as perdas e a temperatura para comparar um projeto com outro. Os modelos ainda estão em validação, e os valores medidos na bancada podem ser diferentes.</p>
+    <h2>Compatibilidade com o motor</h2>
+    <div class="api-aviso" id="api-aviso" data-e="espera" role="status">Esperando o motor.</div>
+    <p class="nota">Esta conferência roda sempre que a página abre. Ela percebe quando o motor passa a pedir ou a devolver dados diferentes, mas não quando muda só a forma de calcular.</p>
   </div>
 </div></section>
 </main>
@@ -443,10 +462,10 @@ function pede(magapi, extra) {
 addEventListener("message", (e) => {
   if (e.origin !== ORIGEM || !e.data || typeof e.data !== "object") return;
   const d = e.data;
-  if (d.magapi_pronto && e.source === quadro.contentWindow && !pronto) { pronto = true; iniciaMotor(); return; }
+  if (d.magapi_pronto && e.source === quadro.contentWindow && !pronto) { pronto = true; iniciaMotor().catch((x) => { log("ERRO ao iniciar: " + x.message); motor("erro", "O motor respondeu de forma inesperada."); }).finally(() => { if (!apiConferida && pronto) confereAPI(); }); return; }
   if ("magapi_resposta" in d && pend.has(d.magapi_resposta)) { const p = pend.get(d.magapi_resposta); pend.delete(d.magapi_resposta); p.ok(d); }
 });
-function carregaQuadro() { pronto = false; quadro.src = MOTOR + "?zg=" + Date.now(); }
+function carregaQuadro() { pend.forEach((p) => p.falha(new Error("motor recarregado"))); pend.clear(); pronto = false; quadro.src = MOTOR + "?zg=" + Date.now(); }
 document.body.appendChild(quadro);
 carregaQuadro();
 setTimeout(() => { if (!pronto) { motor("erro", "Motor fora do ar ou sem internet"); $("#st").textContent = "Sem motor. Confira a conexão e recarregue."; log("ERRO motor não respondeu em 30 s"); } }, 30000);
@@ -460,7 +479,7 @@ async function iniciaMotor() {
   if (!E) E = estoquePadrao(); else completaEstoque();
   desenhaEstoque();
   $("#b-calc").disabled = false;
-  if (!jaIniciou) { jaIniciou = true; $("#st").textContent = "Pronto."; calcula(); }
+  if (!jaIniciou) { jaIniciou = true; $("#st").textContent = "Pronto."; await calcula(); }
 }
 let jaIniciou = false;
 
@@ -1353,6 +1372,114 @@ function csv() {
   baixa(nomeArq() + "-projetos.csv", [cab.join(","), ...ln].join("\n"), "text/csv");
 }
 
+// ---------- conferência da API do motor (aviso na aba Como funciona) ----------
+// Compara só os campos (nome e tipo) com API_REF: o que o motor aceita, pelo template_projeto.json publicado com ele, e o que ele devolve,
+// por três chamadas de teste. Depois de adaptar a página a uma API nova, abrir com #autoteste e copiar a linha "API_REF" do console para cá.
+const API_REF = {"data":"2026-12-15","envia":{"op":"objeto","op.f":"número","op.L":"número","op.Tamb":"número","op.NH":"número","op.fluxo":"texto","op.V":"número","op.formaV":"texto","wind":"lista","wind[]":"objeto","wind[].name":"texto","wind[].N":"número","wind[].ipk":"número","wind[].irms":"número","wind[].forma":"texto","wind[].allow":"objeto","wind[].allow.E":"número","wind[].pIni":"texto","wind[].pFim":"texto","tgt":"objeto","tgt.Bmax":"número","tgt.J":"número","tgt.dT":"número","tgt.Llk":"número","tgt.LlkReq":"sim/não","tgt.gapMax":"número","cons":"objeto","cons.margin":"número","cons.ntape":"número","cons.ttape":"número","cons.nout":"número","cons.til":"número","cons.kpack":"número","cons.bulge":"número","cons.fill":"texto","cons.tfoil":"número","cons.tiw":"número","cons.mode":"texto","opt":"objeto","opt.tolS":"número","opt.tolA":"número","opt.awgMin":"número","opt.awgMax":"número","opt.awgs":"lista","opt.npMax":"número","opt.ligExt":"sim/não","opt.K":"número","opt.modelo":"texto","opt.n2d":"número","opt.litzSel":"lista","opt.foils":"lista","weights":"objeto","weights.P":"número","weights.L":"número","weights.M":"número","weights.V":"número","weights.A":"número"},"recebe":{"projeto":"objeto","projeto.magnetico":"objeto","projeto.magnetico.nucleo":"texto","projeto.magnetico.material":"texto","projeto.magnetico.N":"lista","projeto.magnetico.arranjo":"texto","projeto.magnetico.fios":"lista","projeto.magnetico.fios[]":"objeto","projeto.magnetico.fios[].tipo":"texto","projeto.magnetico.fios[].awg":"número","projeto.magnetico.fios[].npar":"número","projeto.viavel":"sim/não","projeto.motivos":"lista","projeto.alertas":"lista","projeto.nota":"nulo","projeto.Bpk_T":"número","projeto.dB_T":"número","projeto.entreferro_mm":"número","projeto.AL_nH":"número","projeto.modelo":"texto","projeto.valores_1d":"objeto","projeto.valores_1d.entreferro_mm":"número","projeto.valores_1d.Pcu_W":"número","projeto.valores_1d.Ptot_W":"número","projeto.valores_1d.dT_C":"número","projeto.valores_1d.Llk_uH":"número","projeto.Pcu_W":"número","projeto.Pnucleo_W":"número","projeto.Ptot_W":"número","projeto.dT_C":"número","projeto.T_operacao_C":"número","projeto.Llk_uH":"número","projeto.Llk_pct":"número","projeto.ocupacao":"número","projeto.volume_cm3":"número","projeto.area_placa_cm2":"número","projeto.placa_mm":"objeto","projeto.placa_mm.x":"número","projeto.placa_mm.y":"número","projeto.placa_mm.z":"número","projeto.placa_mm.estimado":"sim/não","projeto.fabricacao":"número","projeto.enrolamentos":"lista","projeto.enrolamentos[]":"objeto","projeto.enrolamentos[].nome":"texto","projeto.enrolamentos[].N":"número","projeto.enrolamentos[].fio":"texto","projeto.enrolamentos[].Irms_A":"número","projeto.enrolamentos[].J_A_mm2":"número","projeto.enrolamentos[].Pcu_W":"número","projeto.enrolamentos[].Rdc_mohm":"número","projeto.enrolamentos[].Fr":"número","projeto.enrolamentos[].camadas":"número","projeto.enrolamentos[].comprimento_m":"número","busca":"objeto","busca.viaveis":"número","busca.proximos":"sim/não","busca.combinacoes":"número","busca.descartes":"objeto","busca.modelo2d":"objeto","busca.modelo2d.reavaliados":"número","busca.modelo2d.sairam":"número","busca.tempo_s":"número","busca.projetos":"lista","busca.projetos[]":"objeto","busca.projetos[].nota":"número","catalogo":"objeto","catalogo.nucleos":"lista","catalogo.nucleos[]":"objeto","catalogo.nucleos[].nome":"texto","catalogo.nucleos[].familia":"texto","catalogo.nucleos[].Ae_mm2":"número","catalogo.nucleos[].le_mm":"número","catalogo.nucleos[].Ve_mm3":"número","catalogo.nucleos[].lN_mm":"número","catalogo.nucleos[].b_mm":"número","catalogo.nucleos[].h_mm":"número","catalogo.nucleos[].perna":"texto","catalogo.nucleos[].placa_mm":"objeto","catalogo.nucleos[].placa_mm.x":"número","catalogo.nucleos[].placa_mm.y":"número","catalogo.nucleos[].placa_mm.z":"número","catalogo.nucleos[].tubo_mm":"objeto","catalogo.nucleos[].tubo_mm.a":"número","catalogo.nucleos[].tubo_mm.b":"número","catalogo.nucleos[].geometria":"objeto","catalogo.nucleos[].geometria.familia":"texto","catalogo.nucleos[].geometria.informada":"sim/não","catalogo.nucleos[].geometria.C":"número","catalogo.nucleos[].geometria.D":"número","catalogo.nucleos[].geometria.E":"número","catalogo.nucleos[].geometria.F":"número","catalogo.nucleos[].geometria.F2":"número","catalogo.nucleos[].geometria.G":"número","catalogo.nucleos[].geometria.A":"número","catalogo.nucleos[].geometria.B":"número","catalogo.nucleos[].geometria.Sv":"número","catalogo.nucleos[].geometria.St":"número","catalogo.nucleos[].geometria.cov":"número","catalogo.nucleos[].fonte":"texto","catalogo.nucleos[].acrescentado":"sim/não","catalogo.materiais":"lista","catalogo.materiais[]":"objeto","catalogo.materiais[].nome":"texto","catalogo.materiais[].fonte":"texto","catalogo.materiais[].Bsat_T":"número","catalogo.materiais[].mur":"número","catalogo.materiais[].curvas_datasheet":"sim/não","catalogo.materiais[].steinmetz":"nulo","catalogo.materiais[].obs":"texto","catalogo.materiais[].acrescentado":"sim/não","catalogo.fios":"objeto","catalogo.fios.round":"lista","catalogo.fios.round[]":"objeto","catalogo.fios.round[].awg":"número","catalogo.fios.round[].nome":"texto","catalogo.fios.round[].dcu_mm":"número","catalogo.fios.round[].dext_mm":"número","catalogo.fios.tiw":"lista","catalogo.fios.tiw[]":"objeto","catalogo.fios.tiw[].nome":"texto","catalogo.fios.tiw[].dcu_mm":"número","catalogo.fios.tiw[].dext_mm":"número","catalogo.fios.litz":"lista","catalogo.fios.litz[]":"objeto","catalogo.fios.litz[].nome":"texto","catalogo.fios.litz[].fios":"número","catalogo.fios.litz[].awg_elementar":"número","catalogo.fios.litz[].delementar_mm":"número","catalogo.fios.litz[].dext_mm":"número","catalogo.fios.foil_t_mm":"lista","catalogo.formas_corrente":"objeto","catalogo.formas_corrente.tri":"texto","catalogo.formas_corrente.serra":"texto","catalogo.formas_corrente.quad":"texto","catalogo.formas_corrente.quad2":"texto","catalogo.formas_corrente.sen":"texto","catalogo.formas_corrente.msen":"texto","catalogo.formas_tensao":"objeto","catalogo.formas_tensao.quad2":"texto","catalogo.formas_tensao.pulso":"texto","catalogo.padrao":"objeto","catalogo.padrao.coreSel":"lista","catalogo.padrao.matSel":"lista","catalogo.padrao.litzSel":"lista","catalogo.padrao.foils":"lista"}};
+let apiConferida = false;
+// O que a página usa da API, com o nome que aparece na tela e onde aparece: o aviso é lido por quem não conhece o código.
+// Campo que não está aqui não afeta a página. Os nomes técnicos do que mudou vão só para o console.
+const API_ENVIA = {
+  "op.f": "f comutação", "op.L": "L do enrol. 1", "op.Tamb": "T ambiente", "op.NH": "Harmônicos", "op.fluxo": "Fluxo definido por", "op.V": "V aplicada", "op.formaV": "Forma da tensão",
+  "wind[].name": "Nome do enrolamento", "wind[].N": "Espiras (relação)", "wind[].ipk": "Ipk", "wind[].irms": "Irms", "wind[].forma": "Forma da corrente", "wind[].allow": "Fios permitidos",
+  "tgt.Bmax": "B pico máx.", "tgt.J": "J máx.", "tgt.dT": "ΔT máx.", "tgt.gapMax": "Entreferro máx.", "tgt.Llk": "Dispersão alvo", "tgt.LlkReq": "Exigir dispersão",
+  "cons.margin": "Margem lateral", "cons.ntape": "Fitas entre enrol.", "cons.ttape": "Espessura da fita", "cons.nout": "Fitas externas", "cons.til": "Fita por camada", "cons.kpack": "Empacotamento", "cons.fill": "Camadas", "cons.mode": "Modelo de Fr",
+  "cons.bulge": "Ajustes internos de construção", "cons.tfoil": "Ajustes internos de construção", "cons.tiw": "Ajustes internos de construção",
+  "opt.modelo": "Modelo de cálculo", "opt.npMax": "Fios em paralelo máx.", "opt.K": "Candidatos por enrol.", "opt.tolS": "Tol. relação S", "opt.tolA": "Tol. relação aux.", "opt.ligExt": "Incluir arranjos ligados nos pinos",
+  "opt.awgMin": "Fios esmaltados marcados no estoque", "opt.awgMax": "Fios esmaltados marcados no estoque", "opt.awgs": "Fios esmaltados marcados no estoque", "opt.litzSel": "Fios litz marcados no estoque", "opt.foils": "Folhas de cobre marcadas no estoque",
+  "weights.P": "Peso da nota: Perdas", "weights.L": "Peso da nota: Dispersão", "weights.M": "Peso da nota: Fabricação", "weights.V": "Peso da nota: Volume", "weights.A": "Peso da nota: Área na placa",
+};
+const API_RECEBE = {
+  "projeto.magnetico.nucleo": "Núcleo (toda a página)", "projeto.magnetico.material": "Material (toda a página)", "projeto.magnetico.N": "Número de espiras (toda a página)", "projeto.magnetico.arranjo": "Arranjo dos enrolamentos (toda a página)", "projeto.magnetico.fios": "Fio de cada enrolamento (toda a página)",
+  "projeto.viavel": "Indicação de projeto viável (CSV)", "projeto.motivos": "Avisos do projeto (relatório)", "projeto.alertas": "Avisos do projeto (relatório)",
+  "projeto.Bpk_T": "B pico (lista, relatório, folha e CSV)", "projeto.dB_T": "ΔB (relatório)", "projeto.entreferro_mm": "Entreferro (lista, relatório, folha e CSV)", "projeto.AL_nH": "AL (relatório e folha)",
+  "projeto.Pcu_W": "Perda no cobre (lista, relatório e CSV)", "projeto.Pnucleo_W": "Perda no núcleo (lista, relatório, folha e CSV)", "projeto.Ptot_W": "Perda total (lista, relatório e CSV)",
+  "projeto.dT_C": "Elevação de temperatura (lista, relatório, folha e CSV)", "projeto.T_operacao_C": "Temperatura de operação (relatório, folha e CSV)", "projeto.modelo": "Modelo de cálculo usado em cada projeto (lista, relatório, folha e CSV)",
+  "projeto.valores_1d.Ptot_W": "Comparação com o modelo 1D (relatório)", "projeto.valores_1d.dT_C": "Comparação com o modelo 1D (relatório)", "projeto.Llk_uH": "Dispersão (relatório e folha)", "projeto.Llk_pct": "Dispersão (relatório e folha)",
+  "projeto.ocupacao": "Ocupação da janela (relatório e CSV)", "projeto.volume_cm3": "Volume montado (relatório e CSV)", ...Object.fromEntries(["x", "y", "z", "estimado"].map((k) => ["projeto.placa_mm." + k, "Espaço ocupado na placa (relatório)"])),
+  "projeto.enrolamentos[].nome": "Nome do enrolamento (relatório e folha)", "projeto.enrolamentos[].N": "Espiras de cada enrolamento (relatório e folha)", "projeto.enrolamentos[].Irms_A": "Irms de cada enrolamento (relatório)", "projeto.enrolamentos[].J_A_mm2": "Densidade de corrente (relatório)",
+  "projeto.enrolamentos[].Pcu_W": "Perda no cobre de cada enrolamento (relatório e folha)", "projeto.enrolamentos[].Rdc_mohm": "Resistência do fio, Rdc (relatório e folha)", "projeto.enrolamentos[].Fr": "Fr (relatório)", "projeto.enrolamentos[].camadas": "Número de camadas (relatório)", "projeto.enrolamentos[].comprimento_m": "Comprimento do fio (relatório)",
+  "busca.projetos": "Lista de projetos (aba Projeto)", "busca.projetos[].nota": "Nota (lista, relatório e CSV)", "busca.viaveis": "Quantidade de projetos viáveis (aba Projeto)", "busca.proximos": "Indicação de projetos quase viáveis (aba Projeto)", "busca.descartes": "Combinações descartadas (aba Projeto)", "busca.tempo_s": "Tempo de cálculo (aba Projeto)", "busca.modelo2d.reavaliados": "Quantidade de projetos recalculados em 2D (aba Projeto)",
+  "catalogo.nucleos[].nome": "Lista de núcleos (estoque)", ...Object.fromEntries(["Ae_mm2", "le_mm", "Ve_mm3", "lN_mm", "b_mm", "h_mm", "placa_mm.x", "placa_mm.y", "placa_mm.z"].map((k) => ["catalogo.nucleos[]." + k, "Dimensões dos núcleos (estoque, relatório e folha)"])),
+  "catalogo.materiais[].nome": "Lista de materiais (estoque)", "catalogo.materiais[].fonte": "Fabricante do material (estoque)", "catalogo.materiais[].Bsat_T": "Bsat do material (estoque, relatório e folha)", "catalogo.materiais[].mur": "µr do material (estoque)",
+  ...Object.fromEntries(["awg", "dcu_mm", "dext_mm"].map((k) => ["catalogo.fios.round[]." + k, "Tabela de fios esmaltados (estoque, relatório e folha)"])), ...Object.fromEntries(["nome", "fios", "delementar_mm", "dext_mm"].map((k) => ["catalogo.fios.litz[]." + k, "Tabela de fios litz (estoque, relatório e folha)"])),
+  ...Object.fromEntries(["nome", "dcu_mm", "dext_mm"].map((k) => ["catalogo.fios.tiw[]." + k, "Tabela de fios TIW (estoque, relatório e folha)"])), "catalogo.fios.foil_t_mm": "Tabela de folhas de cobre (estoque)", "catalogo.padrao.matSel": "Materiais marcados de início (estoque)",
+  ...Object.fromEntries(Object.entries(FORMAS).map(([k, n]) => ["catalogo.formas_corrente." + k, `Forma de corrente “${n}” (aba Projeto)`])),
+};
+// objeto → { caminho: tipo }. Lista vira "[]", juntando os campos de todos os itens; null guarda "nulo" (o tipo aparece em outro item ou fica em aberto)
+function camposAPI(v, c, o = {}) {
+  const tipo = v === null || v === undefined ? "nulo" : Array.isArray(v) ? "lista" : { number: "número", string: "texto", boolean: "sim/não", object: "objeto" }[typeof v];
+  if (!o[c] || o[c] === "nulo") o[c] = tipo;
+  if (c === "busca.descartes") return o; // as chaves são os motivos de descarte, mudam a cada busca
+  if (tipo === "lista") v.filter((x) => x && typeof x === "object").forEach((x) => camposAPI(x, c + "[]", o)); // lista de textos ou números não tem campos, e pode vir vazia (alertas)
+  else if (tipo === "objeto") Object.keys(v).filter((k) => k[0] !== "_").forEach((k) => camposAPI(v[k], c + "." + k, o));
+  return o;
+}
+async function leAPI() {
+  const r = await fetch(MOTOR + "template_projeto.json", { cache: "no-cache" });
+  if (!r.ok) throw new Error("template_projeto.json: " + r.status);
+  const t = await r.json(), envia = {}, recebe = {}, docs = {};
+  ["op", "wind", "tgt", "cons", "opt", "weights"].forEach((g) => { if (t[g] !== undefined) camposAPI(t[g], g, envia); });
+  // descrição que o autor do motor dá a cada entrada: explica uma opção nova que esta página não conhece
+  ["op", "wind", "tgt", "cons", "opt", "weights"].forEach((g) => { const l = Array.isArray(t[g]), d = l ? (t[g].find((x) => x && x._doc) || {})._doc : t[g] && t[g]._doc; if (d && typeof d === "object") Object.keys(d).forEach((k) => { if (typeof d[k] === "string") docs[(l ? g + "[]." : g + ".") + k] = d[k]; }); });
+  // entradas fixas, sem nada do projeto nem do estoque de quem usa: indutor (busca) e flyback (dispersão)
+  const base = { tgt: EXEMPLO.tgt, cons: EXEMPLO.cons, opt: EXEMPLO.opt, weights: EXEMPLO.weights, coreSel: ["RM8", "RM12"], matSel: ["PC95"] };
+  const fio = (awg) => ({ tipo: "round", awg, npar: 1 }), enr = (name, irms) => ({ name, N: 1, ipk: 3, irms, forma: "serra", allow: { E: 1 } });
+  const a = await pede("avaliar", { entradas: { ...base, op: { ...EXEMPLO.op, f: 60, L: 400 }, wind: [enr("P", 0.75), enr("S", 1.5)] }, magnetico: { nucleo: "RM12", material: "PC95", N: [40, 40], arranjo: "P S", fios: [fio(25), fio(23)] } });
+  const b = await pede("otimizar", { entradas: { ...base, op: EXEMPLO.op, wind: EXEMPLO.wind }, opcoes: { max: 3 } });
+  const c = await pede("catalogo", {});
+  const recusa = [["avaliar", a], ["otimizar", b], ["catalogo", c]].filter(([, x]) => !x.ok).map(([n, x]) => `${n}: ${x.erro}`);
+  const limpa = ({ magapi_resposta, ok, ...o }) => o;
+  if (a.ok) camposAPI(a.projeto, "projeto", recebe);
+  const troca = (o, k, fn) => { if (Array.isArray(o[k])) o[k] = fn(o[k]); return o; };
+  if (b.ok) camposAPI(troca(limpa(b), "projetos", (l) => l.map(({ nota }) => ({ nota }))), "busca", recebe); // o resto do projeto já foi visto em avaliar
+  if (c.ok) camposAPI(["nucleos", "materiais"].reduce((o, k) => troca(o, k, (l) => l.filter((x) => !x.acrescentado)), limpa(c)), "catalogo", recebe);
+  return { envia, recebe, recusa, docs };
+}
+async function confereAPI() {
+  const cx = $("#api-aviso"), aba = $('nav button[data-v="sobre"]');
+  const mostra = (e, frase, texto = "", listas = []) => {
+    cx.dataset.e = e;
+    cx.innerHTML = `<b>${esc(frase)}</b>${texto ? `<p>${esc(texto)}</p>` : ""}` + listas.filter(([, l]) => l.length).map(([tit, l]) => `<h3>${esc(tit)}</h3><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("");
+    if (e === "erro" || e === "aviso") { aba.dataset.aviso = e; aba.title = frase; } else { delete aba.dataset.aviso; aba.removeAttribute("title"); }
+    log(`API do motor: ${e}; ${frase} ${tecnico.join(" | ")}`);
+  };
+  const tecnico = []; // nomes dos campos, só no console, para quem for corrigir a página
+  cx.dataset.e = "espera"; cx.textContent = "Conferindo a compatibilidade com o motor…";
+  let A;
+  try { A = await leAPI(); } catch (x) { log("API do motor não conferida: " + x.message); cx.dataset.e = "espera"; cx.textContent = "Não foi possível conferir agora. Recarregue a página para tentar de novo."; return; }
+  apiConferida = true;
+  if (AUTOTESTE) log("API_REF " + JSON.stringify({ data: new Date().toLocaleDateString("sv-SE"), envia: A.envia, recebe: A.recebe }));
+  if (!API_REF) return;
+  // efeito de cada mudança, já com os nomes da tela (Set: vários campos podem ter o mesmo nome)
+  const X = { envSaiu: new Set(), envTipo: new Set(), recSaiu: new Set(), recTipo: new Set() }, outras = { env: 0, rec: 0, mudou: 0 }, novas = [];
+  const pai = (c) => c.replace(/(\.[^.[\]]+|\[\])$/, "");
+  const compara = (ref, agora, nomes, lado) => {
+    const saiu = (c) => c in ref && (!(c in agora) || (agora[c] === "nulo" && ref[c] !== "nulo")); // dado que passou a vir sempre vazio também se perdeu
+    const nomesDe = (c) => Object.keys(nomes).filter((k) => k === c || k.startsWith(c + ".") || k.startsWith(c + "[]")).map((k) => nomes[k]);
+    for (const c in ref) {
+      const sumiu = saiu(c), tipo = !sumiu && ref[c] !== agora[c] && ref[c] !== "nulo";
+      if (!sumiu && !tipo || pai(c) !== c && (saiu(pai(c)) || ref[pai(c)] !== agora[pai(c)])) continue; // se o grupo inteiro mudou, conta só o grupo
+      tecnico.push(`${c}: ${sumiu ? "saiu" : `era ${ref[c]}, agora ${agora[c]}`} (${lado === "env" ? "entrada" : "saída"})`);
+      const n = nomesDe(c); if (n.length) n.forEach((x) => X[lado + (sumiu ? "Saiu" : "Tipo")].add(x)); else outras.mudou++;
+    }
+    for (const c in agora) if (!(c in ref) && (pai(c) === c || ref[pai(c)] === agora[pai(c)])) { tecnico.push(`${c}: novo (${lado === "env" ? "entrada" : "saída"})`); if (lado === "env" && A.docs[c]) novas.push(A.docs[c]); else outras[lado]++; }
+  };
+  compara(API_REF.envia, A.envia, API_ENVIA, "env");
+  compara(API_REF.recebe, A.recebe, API_RECEBE, "rec");
+  A.recusa.forEach((x) => tecnico.push("recusou " + x));
+  const qt = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const sem = [...novas.map((d) => `O motor ganhou uma opção que esta página ainda não oferece. Descrição do autor: “${d}”`), outras.env ? `O motor ganhou ${qt(outras.env, "opção", "opções")} de preenchimento sem descrição, que esta página ainda não oferece.` : "", outras.rec ? `O motor passou a informar ${qt(outras.rec, "dado", "dados")} que esta página ainda não mostra.` : "", outras.mudou ? `O motor retirou ou alterou ${qt(outras.mudou, "dado", "dados")} que esta página não usava.` : ""].filter(Boolean);
+  const efeitos = [["Campos que você preenche, mas que não entram mais no cálculo", [...X.envSaiu]], ["Campos que o motor pode não entender como você preencheu", [...X.envTipo]],
+    ["Resultados que o motor não envia mais: ficam vazios ou errados", [...X.recSaiu]], ["Resultados que chegam em outro formato: podem aparecer errados", [...X.recTipo]],
+    ["Cálculo", A.recusa.length ? ["O motor recusou um cálculo de teste. A busca de projetos pode não funcionar."] : []]];
+  if (efeitos.some(([, l]) => l.length)) {
+    mostra("erro", "O motor mudou e esta página precisa ser atualizada.", "Não use os resultados até lá: eles podem estar errados. Avise o responsável pela página.", [...efeitos, ["Outras mudanças, sem efeito nesta página", sem]]);
+    motor("erro", "Motor desatualizado");
+  } else if (sem.length) mostra("aviso", "O motor mudou, mas esta página continua funcionando.", "Os campos que você preenche e os dados que a página mostra continuam os mesmos.", [["O que mudou", sem]]);
+  else mostra("ok", "Tudo certo: esta página é compatível com o motor atual.");
+}
+
 // ---------- vistas ----------
 function abreVista(v) {
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", b.dataset.v === v));
@@ -1380,6 +1507,8 @@ async function autoteste() {
   desenhaFolha();
   const pgs = document.querySelectorAll("#folha .pg").length, linhasEnr = document.querySelectorAll("#folha .ft tbody tr td b").length;
   log(`conferência datasheet N4-217 com 3 folhas ou mais: ${pgs >= 3 ? "ok" : "FALHOU (" + pgs + ")"} (${pgs})`);
+  const soltos = API_REF ? [...Object.keys(API_ENVIA).filter((k) => !(k in API_REF.envia)), ...Object.keys(API_RECEBE).filter((k) => !(k in API_REF.recebe))] : [];
+  log(`conferência nomes do aviso existem na API: ${soltos.length ? "FALHOU (" + soltos.join(", ") + ")" : "ok"}`);
   log(`resumo: autoteste concluído`);
 }
 
