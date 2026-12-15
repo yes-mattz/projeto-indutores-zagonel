@@ -474,7 +474,7 @@ async function iniciaMotor() {
   const c = await pede("catalogo", { entradas: { extras: E && E.extras } });
   if (!c.ok) { motor("erro", "Motor respondeu com erro"); return; }
   CAT = c;
-  motor("ok", `Motor pronto: ${c.nucleos.length} núcleos, ${c.materiais.length} materiais`);
+  motor("ok", "Motor pronto");
   log(`catálogo: ${c.nucleos.length} núcleos, ${c.materiais.length} materiais, ${c.fios.round.length} AWG, ${c.fios.litz.length} litz`);
   if (!E) E = estoquePadrao(); else completaEstoque();
   desenhaEstoque();
