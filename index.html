@@ -82,10 +82,29 @@ label.peso{display:grid;grid-template-columns:9em minmax(0,1fr) 3em;align-items:
 .peso input[type=range]{width:100%;height:28px;accent-color:var(--verde);cursor:pointer}
 .peso output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
 .rot{display:inline-flex;align-items:center;gap:5px}
-.dica{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mut);font:700 11px/1 var(--sans);padding:0;cursor:help;vertical-align:middle;margin-left:4px}
+.dica{position:relative;display:inline-grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;border:1.5px solid currentColor;background:none;color:var(--mut);font:700 11px/1 var(--sans);padding:0;cursor:pointer;vertical-align:middle;margin-left:4px}
 .dica:hover,.dica:focus-visible{color:var(--verde2)}
 .dica::before{content:"";position:absolute;width:32px;height:32px}
 #balao{position:fixed;z-index:10;max-width:280px;background:#212121;color:#fff;font:13px/1.4 var(--sans);padding:8px 10px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.25);pointer-events:none}
+#balao small{display:block;margin-top:4px;font-size:12px;opacity:.75}
+#demo{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:12px;background:var(--sup);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.35);overflow:auto;overscroll-behavior:contain}
+#demo::backdrop{background:rgba(0,0,0,.5)}
+.demo-cx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.demo-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.demo-x{flex:none;width:40px;height:40px;margin:-6px -8px -6px 0;border:0;border-radius:50%;background:none;color:var(--mut);font-size:24px;line-height:1;cursor:pointer}
+.demo-x:hover{background:var(--pan);color:var(--ink)}
+.demo-cx .papel{max-width:none;padding:10px;border:1px solid var(--rule)}
+.demo-cx .papel text{font-family:var(--sans)}
+.demo-ops{display:flex;flex-wrap:wrap;gap:6px}
+.demo-ops button{border:1px solid var(--rule);background:var(--sup);border-radius:9999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.demo-ops button:hover{border-color:var(--mut)}
+.demo-ops button[aria-pressed=true]{background:#007a34;border-color:#007a34;color:#fff;font-weight:600}
+.demo-fx{flex-direction:row;align-items:center;gap:12px;color:var(--ink)}
+.demo-fx input{flex:1 1 80px;height:28px;accent-color:var(--verde);cursor:pointer}
+.demo-fx output{flex:none;min-width:56px;text-align:right;font-family:var(--mono)}
+.demo-n{font-size:15px;min-height:4.4em}
+.demo-d{font-size:13px;color:var(--mut);border-top:1px solid var(--rule);padding-top:10px}
+.demo-r{font-size:12px;color:var(--mut)}
 details{border-bottom:1px solid var(--rule)}
 details>summary{cursor:pointer;font-weight:700;font-size:13px;padding:12px 16px;list-style-position:inside}
 details>summary:hover{background:var(--pan)}
@@ -1509,26 +1528,28 @@ async function autoteste() {
   log(`conferência datasheet N4-217 com 3 folhas ou mais: ${pgs >= 3 ? "ok" : "FALHOU (" + pgs + ")"} (${pgs})`);
   const soltos = API_REF ? [...Object.keys(API_ENVIA).filter((k) => !(k in API_REF.envia)), ...Object.keys(API_RECEBE).filter((k) => !(k in API_REF.recebe))] : [];
   log(`conferência nomes do aviso existem na API: ${soltos.length ? "FALHOU (" + soltos.join(", ") + ")" : "ok"}`);
+  const semDemo = [...Object.keys(DICAS), ...Object.keys(DICAS_ENR)].filter((k) => { const D = DEMOS[k]; if (!D) return true; const vs = D.c.op ? D.c.op.map((o) => o[0]) : [D.c.min, D.c.ini, D.c.max]; return vs.some((v) => /NaN|undefined|Infinity/.test(D.d(v) + D.n(v))); });
+  log(`conferência desenho das observações: ${semDemo.length ? "FALHOU (" + semDemo.join(", ") + ")" : "ok"}`);
   log(`resumo: autoteste concluído`);
 }
 
-// ---------- dicas: "!" num círculo; passar o mouse, focar ou tocar mostra a nota ----------
+// ---------- dicas: "!" num círculo; passar o mouse ou focar mostra a nota; clicar abre a janela com desenho ----------
 const DICAS = {
-  "op-L": "Indutância que o enrolamento 1 deve ter. O motor ajusta o entreferro para chegar nela. Transformador: use 0 (sem entreferro).",
+  "op-L": "Indutância que o enrolamento 1 deve ter. O motor ajusta o entreferro para chegar nela. Transformador comum: use 0 (sem entreferro). LLC com L especificada: use esse valor.",
   "op-fluxo": "De onde vem o campo no núcleo. Corrente: indutor e flyback, o campo acompanha a corrente. Tensão: transformador, o campo vem da tensão aplicada.",
-  "op-V": "Maior tensão sobre o enrolamento 1. Ponte completa: Vin. Meia ponte: Vin/2.",
+  "op-V": "Maior tensão sobre o enrolamento 1. Ponte completa e forward: Vin. Meia ponte: Vin/2.",
   "op-formaV": "Forma da tensão no enrolamento 1. Quadrada ±: ponte, meia ponte, push-pull, LLC. Pulso: forward.",
   "tgt-Bmax": "Campo máximo permitido no núcleo. Mais baixo = menos risco de saturar, porém mais espiras. Ferrite: 0,25 a 0,30 T.",
   "tgt-dT": "Quanto o magnético pode esquentar acima do ambiente. Projeto que passar disso é descartado.",
-  "tgt-Llk": "Indutância de dispersão desejada, em % de L: a parte do campo que não acopla entre enrolamentos. Só vale com 2 ou mais enrolamentos.",
-  "tgt-LlkReq": "Marcado: projeto acima do alvo é descartado. Desmarcado: só perde nota.",
+  "tgt-Llk": "Indutância de dispersão desejada, em % de L: a parte do campo que não acopla entre enrolamentos. Só vale com 2 ou mais enrolamentos e L maior que 0.",
+  "tgt-LlkReq": "Marcado: projeto acima do alvo é descartado. Desmarcado: só perde nota. Com L = 0 não há alvo em %, então nada é descartado.",
   "op-Tamb": "Temperatura do ar em volta do magnético, dentro da caixa do driver. O motor calcula a do cobre e a do núcleo a partir dela.",
   "opt-modelo": "1D: conta simplificada e rápida. 2D: inclui o aquecimento do fio perto do entreferro. Com refino: busca em 1D e recalcula os melhores em 2D.",
   "op-NH": "Quantos harmônicos da corrente entram na perda no cobre. Corrente com bordas retas (quadrada, serra) pede mais.",
   "cons-margin": "Fita nas bordas do carretel para afastar o fio da borda (isolação). Ocupa espaço da janela.",
   "cons-kpack": "Quanto da largura da camada o fio ocupa de fato. 0,90 a 0,95 é o normal na bobinagem.",
   "cons-fill": "Como as espiras se distribuem. Equilibradas: mesma quantidade em cada camada. Cheias: completa camada por camada; a última sobra parcial.",
-  "cons-mode": "Como calcular a perda no cobre de transformador. Por porção: mais preciso (referência). 1D: mais simples.",
+  "cons-mode": "Como a busca em 1D calcula a perda no cobre de transformador. Por porção: padrão do motor, tende a dar perda maior quando há camadas intercaladas. 1D equilibrado: conta o efeito de um enrolamento sobre o outro. Não altera o resultado em 2D.",
   "opt-K": "Quantas opções de fio por enrolamento seguem para a busca. Mais = busca mais completa e mais lenta.",
   "opt-tolS": "Quanto a relação de espiras pode fugir da pedida, nos enrolamentos de potência.",
   "opt-tolA": "Quanto a relação de espiras pode fugir da pedida, nos enrolamentos auxiliares.",
@@ -1542,7 +1563,7 @@ const DICAS_ENR = {
   pLiv: "Para fio cortado (P/2*): pinos vagos do carretel onde uma parte termina e a outra começa, em ordem. Ex.: 3,4.",
   forma: "Formato da corrente. Triangular: buck, boost. Dente de serra: flyback. Quadrada ±: ponte. Senoide: LLC.",
 };
-const dica = (t) => `<button type="button" class="dica" data-dica="${esc(t)}" aria-label="${esc(t)}">!</button>`;
+const dica = (t, chave) => `<button type="button" class="dica" data-dica="${esc(t)}" data-demo="${esc(chave)}" aria-haspopup="dialog" aria-label="${esc(t)} Clique para ver mais.">!</button>`;
 function aplicaDicas(raiz = document) {
   raiz.querySelectorAll("input,select").forEach((el) => {
     const t = DICAS[el.id] || (el.closest(".enr") && DICAS_ENR[el.dataset.k]);
@@ -1551,14 +1572,14 @@ function aplicaDicas(raiz = document) {
     const txt = [...lb.childNodes].reverse().find((n) => (n.nodeType === 3 && n.textContent.trim()) || (n.nodeType === 1 && n.tagName === "SPAN"));
     if (!txt) return;
     const sp = document.createElement("span"); sp.className = "rot";
-    txt.replaceWith(sp); sp.append(txt); sp.insertAdjacentHTML("beforeend", dica(t));
+    txt.replaceWith(sp); sp.append(txt); sp.insertAdjacentHTML("beforeend", dica(t, DICAS[el.id] ? el.id : el.dataset.k));
   });
 }
 const balao = document.createElement("div");
 balao.id = "balao"; balao.setAttribute("role", "tooltip"); balao.hidden = true; document.body.appendChild(balao);
 let alvoDica = null;
 function mostraDica(b) {
-  alvoDica = b; balao.textContent = b.dataset.dica; balao.hidden = false;
+  alvoDica = b; balao.innerHTML = `${esc(b.dataset.dica)}<small>Clique para ver mais</small>`; balao.hidden = false;
   const r = b.getBoundingClientRect(), w = balao.offsetWidth, h = balao.offsetHeight;
   const x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
   const y = r.bottom + 8 + h > innerHeight ? r.top - h - 8 : r.bottom + 8;
@@ -1568,9 +1589,274 @@ function escondeDica() { balao.hidden = true; alvoDica = null; }
 document.addEventListener("mouseover", (e) => { const b = e.target.closest && e.target.closest(".dica"); if (b) mostraDica(b); else if (alvoDica) escondeDica(); });
 document.addEventListener("focusin", (e) => { if (e.target.classList && e.target.classList.contains("dica")) mostraDica(e.target); });
 document.addEventListener("focusout", (e) => { if (e.target === alvoDica) escondeDica(); });
-document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dica"); if (b) { e.preventDefault(); alvoDica === b && !balao.hidden ? escondeDica() : mostraDica(b); } }, true);
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".dica"); if (!b) return; e.preventDefault(); const lb = b.closest("label"); escondeDica(); if (!abreDemo(b.dataset.demo, b.dataset.dica, lb && lb.querySelector("input,select"))) mostraDica(b); }, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") escondeDica(); });
 addEventListener("scroll", escondeDica, true);
+
+// ---------- janela com desenho: clicar no "!" abre um exemplo que dá para mexer ----------
+// cada item: t = título; c = controle (faixa ou opções); d = desenho (SVG) para o valor; n = legenda para o valor
+// os números são de um exemplo fixo: servem para mostrar o efeito, não são do projeto aberto
+const DEMOS = (() => {
+  const P = COR_ENR[0], S2 = COR_ENR[1], INK = "#212121", MUT = "#616161", FIO = "#bdbdbd", NUC = "#9e9e9e", SIM = "#15803d", NAO = "#b91c1c", FITA = "#f6b538";
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const svg = (h, s) => `<svg viewBox="0 0 400 ${h}" role="img" aria-label="desenho do exemplo">${s}</svg>`;
+  // estilo direto no texto: a página tem regras de SVG que venceriam os atributos
+  const tx = (x, y, t, o = {}) => `<text x="${r1(x)}" y="${r1(y)}" text-anchor="${o.a || "start"}" style="font-size:${o.s || 12}px;fill:${o.c || INK};font-weight:${o.b ? 700 : 400};${o.h ? "stroke:#fff;stroke-width:4px;stroke-linejoin:round;paint-order:stroke" : "stroke:none"}">${esc(t)}</text>`;
+  const li = (x1, y1, x2, y2, c = INK, w = 1.5, dash = "") => `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+  const re = (x, y, w, h, f = "none", s = "none", rx = 0) => `<rect x="${r1(x)}" y="${r1(y)}" width="${r1(Math.max(0, w))}" height="${r1(Math.max(0, h))}" fill="${f}" stroke="${s}" rx="${rx}"/>`;
+  const ci = (x, y, r, f, s = "none") => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${f}" stroke="${s}" stroke-width="1.5"/>`;
+  const ln = (pts, c, w = 2, dash = "") => `<polyline points="${pts.map(([x, y]) => r1(x) + "," + r1(y)).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+  const cam = (d, c, w = 1.5, dash = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`;
+  const seta = (x1, y1, x2, y2, c = INK, w = 1.5) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), q = (d) => `${r1(x2 - 7 * Math.cos(a + d))},${r1(y2 - 7 * Math.sin(a + d))}`;
+    return li(x1, y1, x2, y2, c, w) + `<polygon points="${r1(x2)},${r1(y2)} ${q(0.45)} ${q(-0.45)}" fill="${c}"/>`;
+  };
+  // gráfico no tempo: f(u) entre -1 e 1, u = fração do período; y = linha do zero
+  const onda = (f, { x = 46, w = 340, y, a, per = 2, c = P, dash = "" }) => {
+    const pts = [], n = 480;
+    for (let i = 0; i <= n; i++) { const u = Math.min((i / n) * per, per - 1e-6); pts.push([x + (i / n) * w, y - a * f(u - Math.floor(u))]); }
+    return ln(pts, c, 2, dash);
+  };
+  const eixo = (y, nome, topo, x = 46, w = 340) => li(x, y, x + w, y, FIO, 1) + li(x, topo, x, y, FIO, 1) + tx(x, topo - 6, nome, { c: MUT });
+  const quadr = (u) => (u < 0.5 ? 1 : -1);
+  const triang = (u) => (u < 0.5 ? -1 + 4 * u : 3 - 4 * u);
+  // núcleo visto de frente: cinza, duas janelas e o entreferro na perna do meio
+  const nucleo = (x, y, w, h, gap, dentro = "") => {
+    const e = w * 0.13, pm = w * 0.24, jw = (w - 2 * e - pm) / 2, jh = h - 2 * e;
+    return re(x, y, w, h, NUC, "none", 2) + re(x + e, y + e, jw, jh, "#fff") + re(x + w - e - jw, y + e, jw, jh, "#fff") + (gap > 0 ? re(x + e + jw - 0.5, y + h / 2 - gap / 2, pm + 1, gap, "#fff") : "") + dentro;
+  };
+  // carretel de 20 mm deitado, com as espiras de cada camada: [n, n, n]
+  const carretel = (cams, { fita = 0, y = 128, esp, r = 7.4 }) => {
+    const x0 = 40, mm = 16, L = 20 * mm, ini = x0 + fita * mm, util = L - 2 * fita * mm, alto = cams.length * 17 + 2;
+    let s = re(x0 - 12, y - 70, 10, 82, "#e0e0e0", NUC) + re(x0 + L + 2, y - 70, 10, 82, "#e0e0e0", NUC) + re(x0 - 12, y + 2, L + 24, 10, "#e0e0e0", NUC);
+    if (fita) s += re(x0, y - alto, fita * mm, alto, FITA) + re(x0 + L - fita * mm, y - alto, fita * mm, alto, FITA);
+    cams.forEach((n, k) => { const p = esp(n, util); for (let i = 0; i < n; i++) s += ci(ini + p * (i + 0.5), y - 7 - k * 17, r, P, "#fff"); });
+    return s;
+  };
+  // bobina em pé (meias voltas para a direita) e deitada (para cima)
+  const bobina = (x, y1, y2, c, n = 5) => { const p = (y2 - y1) / n; let d = `M${x} ${y1}`; for (let i = 0; i < n; i++) d += ` a${r1(p / 2)} ${r1(p / 2)} 0 0 1 0 ${r1(p)}`; return cam(d, c, 2.5); };
+  const bobinaH = (x1, x2, y, c, n = 4) => { const p = (x2 - x1) / n; let d = `M${x1} ${y}`; for (let i = 0; i < n; i++) d += ` a${r1(p / 2)} ${r1(p / 2)} 0 0 1 ${r1(p)} 0`; return cam(d, c, 2.5); };
+  const pino = (x, y, n, livre) => ci(x, y, 11, livre ? "#fff" : INK, INK) + tx(x, y + 4, n, { a: "middle", b: 1, c: livre ? INK : "#fff" });
+  // faixas verticais = porções enroladas uma sobre a outra, do miolo para fora
+  const porcoes = (lista, x, y, h) => lista.map(([nome, w]) => { const c = nome[0] === "P" ? P : nome[0] === "S" ? S2 : "#fff"; const s = re(x, y, w - 2, h, c, "none", 2) + (nome ? tx(x + w / 2 - 1, y + h / 2 + 4, nome, { a: "middle", b: 1, c: "#fff", s: 11 }) : ""); x += w; return s; }).join("");
+  // barras horizontais de projetos de exemplo; cada linha: [nome, valor, texto, situação, cor, cor da situação]
+  const barras = (linhas, { max, x = 78, w = 190, y = 34, passo = 30, lim, limTxt }) => linhas.map(([nome, v, , sit, cor, cs], i) => tx(x - 8, y + i * passo + 13, nome, { a: "end" }) + re(x, y + i * passo, (w * v) / max, 18, cor, "none", 3) + tx(394, y + i * passo + 13, sit, { a: "end", c: cs, s: 11 })).join("") + li(x + (w * lim) / max, y - 8, x + (w * lim) / max, y + linhas.length * passo - 6, NAO, 1.5, "5 4") + tx(x + (w * lim) / max, y - 14, limTxt, { a: "middle", c: NAO, b: 1 }) + linhas.map(([, v, t], i) => tx(x + (w * v) / max + 6, y + i * passo + 13, t, { b: 1, h: 1 })).join("");
+  const quente = (k) => { const a = [255, 224, 178], b = [183, 28, 28], m = Math.max(0, Math.min(1, k)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * m)).join(",")})`; };
+  const faixa = (min, max, passo, ini, un, dec, rot) => ({ min, max, passo, ini, un, dec, rot });
+  const opcoes = (...l) => ({ op: l });
+  // ranking de 3 projetos com a conta de nota do motor: custo = soma dos pesos x (valor / melhor valor); nota = 1 / custo
+  const ranking = (proj, peso) => {
+    const s = 0.5 + peso, mp = Math.min(...proj.map((p) => p.perda)), mv = Math.min(...proj.map((p) => p.v));
+    const notas = proj.map((p) => 1 / ((0.5 / s) * (p.perda / mp) + (peso / s) * (p.v / mv))), top = Math.max(...notas);
+    return proj.map((p, i) => {
+      const y = 8 + i * 64, um = notas[i] === top;
+      return tx(10, y + 14, p.nome, { b: 1 }) + tx(10, y + 30, p.txt, { c: MUT, s: 11 }) + re(10, y + 37, 300, 12, "#eeeeee", "none", 3) + re(10, y + 37, 300 * notas[i], 12, um ? SIM : NUC, "none", 3) + tx(320, y + 48, "nota " + nf(notas[i], 2), { b: um }) + (um ? tx(390, y + 14, "1º lugar", { a: "end", b: 1, c: SIM }) : "");
+    }).join("");
+  };
+  // pares de espiras inteiras de 20 a 34 no primário e o desvio de cada um (mesma conta do motor)
+  const tolerancia = (rel, tol) => {
+    let s = "", n = 0;
+    for (let i = 0; i < 15; i++) {
+      const n1 = 20 + i, n2 = Math.max(1, Math.round(n1 * rel)), d = Math.abs((n1 / n2) * rel - 1) * 100, ok = d <= tol + 1e-7, x = 8 + (i % 5) * 77, y = 26 + Math.floor(i / 5) * 56;
+      if (ok) n++;
+      s += re(x, y, 72, 50, ok ? "#e6f4ea" : "#f5f5f5", ok ? SIM : "#e0e0e0", 4) + tx(x + 36, y + 20, `${n1} : ${n2}`, { a: "middle", b: ok, c: ok ? INK : MUT }) + tx(x + 36, y + 38, `${ok ? "✓" : "✗"} ${nf(d, 1)} %`, { a: "middle", s: 11, c: ok ? SIM : MUT });
+    }
+    return { n, s: tx(8, 15, `Relação pedida 1 : ${nf(rel, 1)}. Pares possíveis e o desvio de cada um:`, { c: MUT, s: 11 }) + s };
+  };
+  // harmônicos de um dente de serra que conduz metade do período
+  const SERRA = (() => {
+    const M = 2000, a = [], b = [];
+    for (let h = 0; h <= 40; h++) { let x = 0, y = 0; for (let i = 0; i < M / 2; i++) { const u = (i + 0.5) / M; x += 2 * u * Math.cos(2 * Math.PI * h * u); y += 2 * u * Math.sin(2 * Math.PI * h * u); } a.push((2 * x) / M); b.push((2 * y) / M); }
+    return { a, b, m: a[0] / 2 };
+  })();
+  const PROJ_L = [{ nome: "Projeto A", txt: "perda 5,0 W, dispersão 3,0 %", perda: 5, v: 3 }, { nome: "Projeto B", txt: "perda 5,5 W, dispersão 1,2 %", perda: 5.5, v: 1.2 }, { nome: "Projeto C", txt: "perda 6,5 W, dispersão 0,8 %", perda: 6.5, v: 0.8 }];
+  const PROJ_M = [{ nome: "Fácil: 1 fio, 2 camadas", txt: "perda 6,0 W", perda: 6, v: 1.1 }, { nome: "Médio: 2 fios em paralelo, 3 camadas", txt: "perda 5,2 W", perda: 5.2, v: 1.55 }, { nome: "Difícil: litz, camadas intercaladas", txt: "perda 4,6 W", perda: 4.6, v: 2.1 }];
+  const DISP = [0.8, 1.4, 1.9, 2.6, 3.5], AQUEC = [24, 31, 38, 46, 55, 67], LETRA = "ABCDEF";
+  const ondaForma = { tri: (u) => 0.55 + 0.35 * triang(u), serra: (u) => (u < 0.5 ? 1.8 * u : 0), quad: (u) => (u < 0.4 ? 0.85 : 0), quad2: (u) => 0.85 * quadr(u), sen: (u) => 0.85 * Math.sin(2 * Math.PI * u), msen: (u) => Math.max(0, 0.85 * Math.sin(2 * Math.PI * u)) };
+  const usoForma = { tri: "Indutor de buck e de boost: a corrente sobe e desce sem parar.", serra: "Flyback: sobe com a chave ligada e cai de uma vez quando ela abre.", quad: "Forward: conduz só em parte do período, com o topo quase reto.", quad2: "Ponte e meia ponte: alterna entre positivo e negativo.", sen: "LLC: corrente quase senoidal, sem bordas retas.", msen: "Secundário de LLC com tomada central: cada metade conduz meia senoide." };
+
+  return {
+    "op-L": { t: "Indutância e entreferro", c: faixa(50, 500, 10, 150, "µH", 0, "L"),
+      d: (L) => {
+        const g = 95 / L, dI = 250 / L;
+        return svg(190, tx(84, 16, "Núcleo com 30 espiras", { a: "middle", c: MUT }) + nucleo(14, 26, 140, 126, Math.max(1.5, g * 13), re(36, 48, 14, 82, P) + re(118, 48, 14, 82, P)) + tx(84, 176, `entreferro ${nf(g, 2)} mm`, { a: "middle", b: 1 })
+          + eixo(152, "Corrente", 32, 196, 194) + onda((u) => (3 + (dI / 2) * triang(u)) / 6, { x: 196, w: 194, y: 152, a: 112, per: 3 }) + tx(293, 176, `ondulação ${nf(dI, 1)} A`, { a: "middle", b: 1 }));
+      },
+      n: () => "Com as mesmas espiras, L maior pede entreferro menor. L maior também deixa a corrente mais lisa, mas a página não recalcula isso: se mudar L, atualize Ipk e Irms." },
+    "op-fluxo": { t: "De onde vem o campo no núcleo", c: opcoes(["corrente", "Corrente: indutor"], ["flyback", "Corrente: flyback"], ["tensao", "Tensão: transformador"]),
+      d: (v) => svg(220, v === "corrente"
+        ? eixo(98, "Corrente no enrolamento", 24) + onda(ondaForma.tri, { y: 98, a: 70 }) + eixo(206, "Campo B no núcleo", 132) + onda(ondaForma.tri, { y: 206, a: 70, c: INK })
+        : v === "flyback"
+        ? eixo(98, "Corrente no primário (P) e no secundário (S)", 24) + [0, 1].map((i) => { const x = 46 + i * 170; return ln([[x, 98], [x, 74], [x + 85, 36], [x + 85, 98]], P) + ln([[x + 85, 98], [x + 85, 36], [x + 170, 74], [x + 170, 98]], S2) + tx(x + 42, 92, "P", { a: "middle", b: 1 }) + tx(x + 128, 92, "S", { a: "middle", b: 1 }); }).join("") + eixo(206, "Campo B no núcleo", 132) + ln([[46, 182], [131, 144], [216, 182], [301, 144], [386, 182]], INK)
+        : tx(46, 18, "Tensão no enrolamento", { c: MUT }) + li(46, 60, 386, 60, FIO, 1) + onda(quadr, { y: 60, a: 32 }) + tx(46, 126, "Campo B no núcleo", { c: MUT }) + li(46, 170, 386, 170, FIO, 1) + onda(triang, { y: 170, a: 34, c: INK })),
+      n: (v) => (v === "corrente" ? "Indutor: o campo tem o mesmo desenho da corrente. O pico de corrente define o pico de campo." : v === "flyback" ? "Flyback: o campo sobe com a corrente do primário. Quando a chave abre, o primário zera e o campo desce junto com a corrente do secundário." : "Transformador: tensão positiva faz o campo subir, negativa faz descer. Quem define o campo é a tensão e o tempo que ela dura, não a corrente da carga.") },
+    "op-V": { t: "Tensão sobre o enrolamento 1", c: opcoes(["1", "Ponte completa"], ["0.5", "Meia ponte"], ["f", "Forward"]),
+      d: (v) => {
+        const fw = v === "f", k = fw ? 1 : +v, chave = (x, y) => re(x - 8, y - 13, 16, 26, "#fff", INK, 3), cap = (x, y) => li(x - 10, y - 3, x + 10, y - 3) + li(x - 10, y + 3, x + 10, y + 3);
+        const lado = k === 1 ? li(140, 30, 140, 170) + chave(140, 62) + chave(140, 138) : li(140, 30, 140, 59) + li(140, 65, 140, 135) + li(140, 141, 140, 170) + cap(140, 62) + cap(140, 138);
+        const niveis = [1, 0.5, -0.5, -1].map((q) => li(210, 100 - 66 * q, 390, 100 - 66 * q, FIO, 1, "3 3") + tx(206, 104 - 66 * q, (q < 0 ? "−" : "+") + (Math.abs(q) === 1 ? "Vin" : "Vin/2"), { a: "end", s: 11, c: Math.abs(q) === k ? INK : MUT, b: Math.abs(q) === k })).join("");
+        const circ = fw ? li(90, 30, 90, 46) + bobina(90, 46, 106, P, 4) + li(90, 106, 90, 170) + chave(90, 138) + tx(106, 142, "chave", { c: MUT, s: 11 }) : li(40, 30, 40, 170) + chave(40, 62) + chave(40, 138) + lado + li(40, 100, 62, 100) + bobinaH(62, 118, 100, P) + li(118, 100, 140, 100);
+        return svg(200, li(20, 30, 150, 30) + li(20, 170, 150, 170) + tx(20, 22, "+ Vin", { b: 1 }) + tx(20, 188, "0 V", { b: 1 }) + circ
+          + li(210, 100, 390, 100, FIO, 1) + niveis + onda((u) => (fw ? (u < 0.4 ? 1 : u < 0.8 ? -1 : 0) : k * quadr(u)), { x: 210, w: 180, y: 100, a: 66 }) + tx(300, 192, "tensão no enrolamento 1", { a: "middle", c: MUT }));
+      },
+      n: (v) => (v === "1" ? "Ponte completa: o enrolamento recebe a tensão de entrada inteira. Com Vin = 400 V, digite 400." : v === "f" ? "Forward: com a chave ligada, o enrolamento recebe a tensão de entrada inteira. Com Vin = 400 V, digite 400 e escolha a forma Pulso." : "Meia ponte: um lado fica preso no meio dos capacitores, então sobra metade. Com Vin = 400 V, digite 200.") },
+    "op-formaV": { t: "Forma da tensão aplicada", c: opcoes(["quad2", "Quadrada ±V"], ["pulso", "Pulso"]),
+      d: (v) => {
+        const q = v === "quad2", pulso = (u) => (u < 0.4 ? 1 : u < 0.8 ? -1 : 0), bp = (u) => (u < 0.4 ? u / 0.4 : u < 0.8 ? (0.8 - u) / 0.4 : 0);
+        return svg(220, tx(46, 18, "Tensão no enrolamento 1", { c: MUT }) + li(46, 60, 386, 60, FIO, 1) + tx(40, 64, "0", { a: "end", c: MUT }) + onda(q ? quadr : pulso, { y: 60, a: 32 }) + tx(46, 126, "Campo B no núcleo", { c: MUT }) + li(46, 170, 386, 170, FIO, 1) + tx(40, 174, "0", { a: "end", c: MUT }) + onda(q ? triang : bp, { y: 170, a: 34, c: S2 }));
+      },
+      n: (v) => (v === "quad2" ? "Ponte, meia ponte, push-pull e LLC: o campo vai para os dois lados do zero e aproveita o núcleo inteiro." : "Forward: o campo só sobe de um lado e volta a zero antes do próximo pulso. O lado negativo do campo fica sem uso.") },
+    "tgt-Bmax": { t: "Campo máximo no núcleo", c: faixa(0.15, 0.45, 0.01, 0.3, "T", 2, "B máx."),
+      d: (B) => {
+        const N = Math.ceil(10 / B - 1e-9), X = (h) => 36 + h * 41, Y = (b) => 172 - b * 300, pts = [], sat = B >= 0.4, hp = sat ? 3.2 : Math.atanh(B / 0.41);
+        for (let i = 0; i <= 60; i++) { const h = (i / 60) * 3.6; pts.push([X(h), Y(0.41 * Math.tanh(h))]); }
+        let esp = ""; for (let i = 0; i < N; i++) esp += ci(226 + (i % 11) * 15.5, 46 + Math.floor(i / 11) * 17, 6, P);
+        return svg(200, re(36, Y(0.45), 150, Y(0.35) - Y(0.45), "#fdecea") + tx(40, Y(0.45) + 11, "zona de saturação", { c: NAO, s: 10 }) + li(36, 172, 190, 172, FIO, 1) + li(36, 24, 36, 172, FIO, 1) + tx(6, 16, "Campo B (T)", { c: MUT }) + tx(190, 190, "corrente", { a: "end", c: MUT }) + ln(pts, INK) + li(36, Y(B), X(hp), Y(B), P, 1.5, "4 3") + ci(X(hp), Y(Math.min(B, 0.405)), 5, sat ? NAO : P) + tx(31, Y(B) + 4, nf(B, 2), { a: "end", b: 1, s: 11 }) + tx(220, 26, `Espiras necessárias: ${N}`, { b: 1 }) + esp);
+      },
+      n: (B) => (B >= 0.4 ? "Aqui o núcleo já satura: a indutância despenca e a corrente dispara." : B > 0.3 + 1e-9 ? "Acima do recomendado para ferrite (0,30 T): sobra pouca margem para um pico de corrente maior que o previsto." : "Margem segura até a saturação. Quanto mais baixo o limite, mais espiras são necessárias.") + " Exemplo: 100 µH, pico de 5 A, núcleo de 50 mm², ferrite que satura em 0,41 T a 100 °C." },
+    "tgt-dT": { t: "Aquecimento máximo", c: faixa(20, 80, 1, 40, "°C", 0, "ΔT máx."),
+      d: (m) => svg(218, barras(AQUEC.map((v, i) => { const ok = v <= m; return ["Projeto " + LETRA[i], v, v + " °C", ok ? "✓ fica" : "✗ descartado", ok ? P : "#cfcfcf", ok ? SIM : NAO]; }), { max: 80, lim: m, limTxt: `limite ${m} °C` })),
+      n: (m) => `${AQUEC.filter((v) => v <= m).length} de 6 projetos de exemplo passam. O valor é o quanto o magnético esquenta além do ar em volta.` },
+    "tgt-Llk": { t: "Dispersão: o campo que não acopla", c: opcoes(["0", "Intercalados"], ["1", "Um sobre o outro"], ["2", "Afastados"]),
+      d: (v) => {
+        const k = +v, l = [[["P", 34], ["", 14], ["S", 66], ["", 14], ["P", 34]], [["P", 66], ["", 18], ["S", 66]], [["P", 66], ["", 62], ["S", 66]]][k], x0 = 210 - l.reduce((a, b) => a + b[1], 0) / 2; let x = x0, vaz = "";
+        l.forEach(([n, w]) => { if (!n) { const q = [1, 2, 6][k]; for (let i = 0; i < q; i++) { const xx = x - 1 + ((i + 0.5) * w) / q; vaz += seta(xx, 150, xx, 44, NAO, k ? 1.8 : 1.2); } } x += w; });
+        return svg(200, re(64, 22, 290, 150, NUC, "none", 3) + re(92, 40, 234, 114, "#fff") + porcoes(l, x0, 48, 98) + vaz + tx(209, 192, "Dispersão " + ["baixa", "média", "alta"][k], { a: "middle", b: 1 }) + tx(209, 14, "Janela do núcleo. Setas vermelhas: campo que escapa", { a: "middle", c: MUT, s: 11 }));
+      },
+      n: (v) => ["Com o secundário no meio do primário, pouco campo escapa entre eles.", "Enrolados um sobre o outro: parte do campo passa no vão e não chega ao outro enrolamento.", "Quanto maior a distância entre P e S, mais campo escapa. No flyback, essa energia vira pico de tensão na chave."][+v] },
+    "tgt-LlkReq": { t: "Exigir a dispersão ou só preferir", c: opcoes(["1", "Marcado"], ["0", "Desmarcado"]),
+      d: (v) => svg(190, barras(DISP.map((x, i) => { const ok = x <= 2, fora = !ok && v === "1"; return ["Projeto " + LETRA[i], x, nf(x, 1) + " %", ok ? "✓ fica" : fora ? "✗ descartado" : "fica, nota menor", fora ? "#cfcfcf" : S2, ok ? SIM : fora ? NAO : MUT]; }), { max: 4, w: 180, lim: 2, limTxt: "alvo 2 %" })),
+      n: (v) => (v === "1" ? "Quem passa do alvo sai da lista, mesmo que seja ótimo no resto." : "Ninguém sai da lista por causa da dispersão. Ela só tira pontos, conforme o peso escolhido.") },
+    "op-Tamb": { t: "Temperatura ambiente", c: faixa(0, 80, 1, 40, "°C", 0, "Ambiente"),
+      d: (T) => {
+        const tot = T + 45, X = (t) => 20 + (t / 130) * 360;
+        return svg(204, re(60, 10, 280, 112, quente(T / 160), INK, 8) + tx(200, 28, `ar dentro da caixa: ${T} °C`, { a: "middle", b: 1 }) + nucleo(160, 42, 80, 68, 0, re(173, 55, 13, 42, P) + re(214, 55, 13, 42, P)) + [138, 262].map((x) => cam(`M${x} 104 q-8 -10 0 -20 t0 -20`, NAO, 1.8)).join("")
+          + re(X(0), 136, X(T) - X(0), 20, "#f9a825") + re(X(T), 136, X(tot) - X(T), 20, NAO) + tx(X(T) + 6, 150, "aquecimento próprio", { c: "#fff", b: 1, s: 11 }) + (T >= 25 ? tx(X(0) + 6, 150, "ambiente", { b: 1, s: 11 }) : "") + tx(200, 184, `${T} °C + 45 °C = ${tot} °C no magnético`, { a: "middle", b: 1, s: 14 }));
+      },
+      n: () => "O magnético soma o próprio aquecimento à temperatura do ar em volta. Use a temperatura dentro da caixa do driver, que é maior que a da sala." },
+    "opt-modelo": { t: "Cálculo 1D e 2D", c: opcoes(["1d", "1D"], ["2d", "2D"], ["1d2d", "1D com refino 2D"]),
+      d: (v) => {
+        let s = "";
+        if (v === "1d2d") {
+          for (let i = 0; i < 48; i++) s += ci(24 + (i % 6) * 17, 46 + Math.floor(i / 6) * 17, 5.5, [9, 14, 22, 27, 33, 40].includes(i) ? S2 : "#cfcfcf");
+          for (let i = 0; i < 6; i++) s += ci(204 + (i % 2) * 20, 86 + Math.floor(i / 2) * 20, 7, i === 2 ? SIM : S2);
+          return svg(200, s + seta(128, 106, 182, 106) + seta(244, 106, 298, 106) + ci(330, 106, 12, SIM) + tx(66, 24, "todos, em 1D", { a: "middle" }) + tx(214, 66, "melhores, em 2D", { a: "middle" }) + tx(330, 66, "escolhido", { a: "middle", b: 1 }));
+        }
+        const d2 = v === "2d"; s = re(30, 14, 340, 172, NUC, "none", 3) + re(96, 32, 220, 136, "#fff") + re(29, 92, 68, 16, "#fff") + tx(62, 104, "entreferro", { s: 11, a: "middle" });
+        for (let i = 0; i < 6; i++) { const x = 106 + i * 36, p = d2 ? Math.max(0, 40 - i * 9) : 0; s += cam(d2 ? `M${x} 166 C${x} 130 ${x + p} 122 ${x + p} 100 S${x} 70 ${x} 34` : `M${x} 166 L${x} 34`, "#78909c", 1.2, "4 3"); }
+        for (let c = 0; c < 5; c++) for (let l = 0; l < 8; l++) { const x = 124 + c * 36, y = 43 + l * 16.3, dist = Math.hypot(x - 100, (y - 100) * 1.1); s += ci(x, y, 7, d2 ? quente(1.15 - dist / 95) : quente(0.7 - c * 0.15), "#8d6e63"); }
+        return svg(200, s);
+      },
+      n: (v) => ({ "1d": "Diferencia uma camada da outra, mas considera o campo (tracejado) igual de cima a baixo. Rápido, porém não enxerga o fio que esquenta mais perto do entreferro.", "2d": "O campo se espalha perto do entreferro e esquenta mais os fios próximos (vermelho). Mais realista e mais lento.", "1d2d": "Calcula todos em 1D, separa os melhores e refaz só esses em 2D. Junta velocidade e precisão." }[v]) },
+    "op-NH": { t: "Harmônicos da corrente", c: faixa(1, 40, 1, 20, "", 0, "Harmônicos"),
+      d: (n) => {
+        const f = (u) => { let s = SERRA.m; for (let h = 1; h <= n; h++) s += SERRA.a[h] * Math.cos(2 * Math.PI * h * u) + SERRA.b[h] * Math.sin(2 * Math.PI * h * u); return s; };
+        let b = ""; for (let h = 1; h <= 40; h++) { const m = Math.hypot(SERRA.a[h], SERRA.b[h]) * 130; b += re(46 + (h - 1) * 8.5, 206 - m, 6.5, Math.max(1, m), h <= n ? P : "#cfcfcf"); }
+        return svg(226, tx(46, 14, "Corrente", { c: MUT }) + tx(386, 14, "tracejado: real; cheio: calculada", { a: "end", c: MUT, s: 11 }) + li(46, 108, 386, 108, FIO, 1) + onda((u) => (u < 0.5 ? 2 * u : 0), { y: 108, a: 76, c: NUC, dash: "5 4" }) + onda(f, { y: 108, a: 76 }) + tx(46, 140, "Harmônicos usados na conta", { c: MUT }) + b + tx(46, 221, "1º", { s: 11, c: MUT }) + tx(386, 221, "40º", { s: 11, c: MUT, a: "end" }));
+      },
+      n: (n) => (n < 6 ? "Poucos harmônicos: a curva fica longe da real. O motor soma o que falta no último harmônico, e a perda no cobre sai menor que a real." : n < 16 ? "Já parece com a corrente real, mas a borda ainda sai arredondada." : "A borda fica bem representada. Aumentar mais quase não muda o desenho, só deixa a conta mais lenta.") },
+    "cons-margin": { t: "Margem lateral do carretel", c: faixa(0, 5, 0.5, 2, "mm", 1, "Margem"),
+      d: (m) => { const n = Math.floor(0.95 * (20 - 2 * m) + 1e-9); return svg(170, tx(200, 22, `${n} espiras por camada`, { a: "middle", b: 1, s: 14 }) + carretel([n, n], { fita: m, esp: (q, u) => u / q }) + (m ? tx(40, 84, `fita de ${nf(m, 1)} mm`, { s: 11 }) : "") + tx(200, 160, "carretel de 20 mm, fio de 1 mm", { a: "middle", c: MUT })); },
+      n: (m) => (m ? `A fita (amarela) afasta o fio das bordas, dos dois lados: sobram ${nf(20 - 2 * m, 1)} mm para o fio.` : "Sem fita, o fio usa a largura toda. A isolação entre primário e secundário precisa vir de outro lugar, como fio triplo isolado.") },
+    "cons-kpack": { t: "Empacotamento da camada", c: faixa(0.7, 1, 0.01, 0.95, "", 2, "Empacotamento"),
+      d: (k) => { const n = Math.floor(k * 20 + 1e-9); return svg(170, tx(200, 22, `${n} espiras por camada`, { a: "middle", b: 1, s: 14 }) + carretel([n, n], { esp: (q, u) => u / q }) + tx(200, 160, "carretel de 20 mm, fio de 1 mm", { a: "middle", c: MUT })); },
+      n: (k) => (k >= 0.98 ? "Só caberia assim com um fio encostado no outro, sem nenhuma folga. Difícil de repetir na bobinagem." : k >= 0.9 ? "Folga normal entre os fios numa bobinagem bem feita." : "Muita folga: cabem menos espiras por camada e podem ser necessárias mais camadas.") },
+    "cons-fill": { t: "Distribuição das espiras nas camadas", c: opcoes(["even", "Equilibradas"], ["full", "Cheias"]),
+      d: (v) => { const q = v === "even" ? [8, 8, 7] : [10, 10, 3]; return svg(170, tx(200, 22, "23 espiras: " + q.join(" + "), { a: "middle", b: 1, s: 14 }) + carretel(q, { esp: (n, u) => (v === "even" ? u / n : u / 10) }) + tx(200, 160, "cabem até 10 por camada", { a: "middle", c: MUT })); },
+      n: (v) => (v === "even" ? "Divide por igual entre as camadas; o fio fica espalhado na largura." : "Enche uma camada antes de começar a outra; a última pode ficar quase vazia.") },
+    "cons-mode": { t: "Perda no cobre de transformador", c: opcoes(["porcao", "Por porção"], ["bal", "1D equilibrado"]),
+      d: (v) => {
+        const w = 92, x0 = 64, y0 = 164, a = 46, X = (i) => x0 + i * w, Y = (f) => y0 - a * f;
+        const pts = v === "bal" ? [[X(0), Y(0)], [X(1), Y(0.5)], [X(2), Y(-0.5)], [X(3), Y(0)]] : [[X(0), Y(0)], [X(1), Y(0.5)], [X(1), Y(0)], [X(2), Y(1)], [X(2), Y(0)], [X(3), Y(0.5)]];
+        return svg(212, porcoes([["P/2", w], ["S", w], ["P/2", w]], x0, 10, 70) + tx(x0 - 34, 102, "Campo entre as camadas", { c: MUT }) + li(x0, y0, X(3), y0, FIO, 1) + [1, 2].map((i) => li(X(i) - 1, 108, X(i) - 1, 204, FIO, 1, "3 3")).join("") + [1, 0.5, 0, -0.5].map((q) => tx(x0 - 8, Y(q) + 4, nf(q, 1).replace("-", "−"), { a: "end", s: 11, c: MUT })).join("") + ln(pts, INK, 2.5));
+      },
+      n: (v) => (v === "bal" ? "O campo passa de uma porção para a outra: sobe no primário e desce no secundário, cruzando o zero no meio do S." : "Cada porção é calculada sozinha, começando do zero. No secundário o campo chega ao dobro do outro modelo, então a perda calculada tende a ser maior.") + " Só vale para transformador em que P e S conduzem juntos, e não altera o resultado em 2D." },
+    "opt-K": { t: "Opções de fio testadas", c: faixa(2, 20, 1, 10, "", 0, "Opções por enrolamento"),
+      d: (K) => {
+        let s = ""; for (let i = 0; i < 20; i++) for (let j = 0; j < 20; j++) s += re(120 + i * 8.6, 188 - j * 8.6, 7.4, 7.4, i < K && j < K ? S2 : "#eeeeee", "none", 1);
+        return svg(222, tx(206, 14, `${K} × ${K} = ${K * K} combinações`, { a: "middle", b: 1, s: 14 }) + s + tx(206, 214, `${K} fios para o primário`, { a: "middle", c: MUT }) + tx(112, 104, `${K} fios para`, { a: "end", c: MUT }) + tx(112, 119, "o secundário", { a: "end", c: MUT }));
+      },
+      n: (K) => (K < 6 ? "Busca rápida, mas a melhor combinação pode ter ficado de fora." : K > 14 ? "Busca bem completa, porém demorada: com dois enrolamentos, dobrar as opções dá quatro vezes mais combinações." : "Cada quadrado é um par de fios. A busca repete isso para cada núcleo e número de espiras.") },
+    "opt-tolS": { t: "Tolerância da relação, potência", c: faixa(0, 10, 0.5, 2, "%", 1, "Tolerância"),
+      d: (t) => svg(196, tolerancia(0.3, t).s),
+      n: (t) => `${tolerancia(0.3, t).n} de 15 pares aceitos. Espira é número inteiro, então poucos pares acertam a relação exata. Tolerância maior dá mais opções, mas a saída pode fugir mais do valor pedido.` },
+    "opt-tolA": { t: "Tolerância da relação, auxiliar", c: faixa(0, 20, 0.5, 8, "%", 1, "Tolerância"),
+      d: (t) => svg(196, tolerancia(0.1, t).s),
+      n: (t) => `${tolerancia(0.1, t).n} de 15 pares aceitos. O auxiliar tem poucas espiras: uma a mais ou a menos já muda muito a relação. Por isso a tolerância costuma ser maior que a de potência.` },
+    "opt-ligExt": { t: "Enrolamento dividido nos pinos", c: opcoes(["0", "P/2, fio contínuo"], ["1", "P/2*, fio cortado"], ["2", "P‖2, em paralelo"]),
+      d: (v) => {
+        const k = +v, sec = [[["P/2", 46], ["S", 72], ["P/2", 46]], [["P/2", 46], ["S", 72], ["P/2", 46]], [["P", 46], ["S", 72], ["P", 46]]][k], larg = sec.reduce((a, b) => a + b[1], 0);
+        const esq = [li(90, 40, 90, 46, P, 2.5) + bobina(90, 46, 86, P, 3) + li(90, 86, 90, 116, P, 2.5) + bobina(90, 116, 156, P, 3) + li(90, 156, 90, 162, P, 2.5) + tx(100, 105, "sem emenda", { c: MUT }),
+          li(90, 40, 90, 46, P, 2.5) + bobina(90, 46, 86, P, 3) + li(90, 86, 90, 116, P, 2.5) + bobina(90, 116, 156, P, 3) + li(90, 156, 90, 162, P, 2.5) + pino(90, 101, "3", 1) + tx(108, 105, "pino livre", { c: MUT }),
+          cam("M90 40 V44 H60 V52 M90 44 H120 V52 M60 148 V156 H90 V162 M120 148 V156 H90", P, 2.5) + bobina(60, 52, 148, P, 6) + bobina(120, 52, 148, P, 6)][k];
+        return svg(200, tx(90, 13, "Ligação nos pinos", { a: "middle", c: MUT }) + esq + pino(90, 30, "1") + pino(90, 173, "2") + tx(296, 13, "Ordem na janela", { a: "middle", c: MUT }) + re(200, 26, 192, 150, NUC, "none", 3) + re(212, 40, 168, 122, "#fff") + porcoes(sec, 296 - larg / 2 + 1, 46, 110));
+      },
+      n: (v) => ["O mesmo fio faz metade das espiras, passa por cima do secundário e termina do outro lado. O motor testa este arranjo mesmo com a caixa desmarcada.", "O fio é cortado em duas partes, emendadas num pino livre. Mesmo resultado elétrico do fio contínuo, montagem mais fácil.", "Dois fios nos mesmos pinos. Cada um tem todas as espiras e leva metade da corrente."][+v] },
+    "w-L": { t: "Peso da dispersão na nota", c: faixa(0, 1, 0.05, 0.5, "", 2, "Peso da dispersão"),
+      d: (p) => svg(200, ranking(PROJ_L, p)),
+      n: () => "Os três projetos são sempre os mesmos, só muda o peso. Peso baixo: ganha o de menor perda. Peso alto: ganha o de menor dispersão. Neste exemplo, o peso das perdas é 0,50." },
+    "w-M": { t: "Peso da fabricação na nota", c: faixa(0, 1, 0.05, 0.5, "", 2, "Peso da fabricação"),
+      d: (p) => svg(200, ranking(PROJ_M, p)),
+      n: () => "Peso baixo: ganha o de menor perda, mesmo difícil de montar. Peso alto: ganha o mais simples. Neste exemplo, o peso das perdas é 0,50." },
+    N: { t: "Relação de espiras", c: opcoes(["8", "8 : 4"], ["12", "12 : 6"], ["16", "16 : 8"]),
+      d: (v) => {
+        const n = +v, p = 88 / 16, esp = (x, q, c) => { let s = ""; for (let i = 0; i < q; i++) { const y = 100 - (q * p) / 2 + i * p; s += li(x - 22, y + 4, x + 22, y, c, 3); } return s; };
+        return svg(204, re(120, 20, 160, 160, NUC, "none", 4) + re(152, 52, 96, 96, "#fff") + esp(136, n, P) + esp(264, n / 2, S2) + tx(106, 96, `${n} espiras`, { a: "end", b: 1 }) + tx(106, 112, "enrolamento 1", { a: "end", c: MUT, s: 11 }) + tx(294, 96, `${n / 2} espiras`, { b: 1 }) + tx(294, 112, "enrolamento 2", { c: MUT, s: 11 }) + tx(200, 198, "relação 1 : 0,5", { a: "middle", b: 1 }));
+      },
+      n: () => "Os três casos têm a mesma relação. Você digita 1 e 0,5 (ou 2 e 1) e o motor escolhe quantas espiras usar." },
+    ipk: { t: "Corrente de pico", c: faixa(2, 10, 0.5, 5, "A", 1, "Ipk"),
+      d: (I) => {
+        const B = I / 17, sat = B > 0.41, H = (b) => 168 - b * 210, yi = 168 - 12 * I;
+        return svg(200, eixo(168, "Corrente no enrolamento", 24, 40, 220) + onda((u) => I * (0.8 + 0.2 * triang(u)), { x: 40, w: 220, y: 168, a: 12, per: 2.5 }) + li(40, yi, 260, yi, MUT, 1, "4 3") + tx(258, yi - 5, `Ipk ${nf(I, 1)} A`, { a: "end", b: 1 }) + tx(328, 18, "Campo B", { a: "middle", c: MUT }) + re(310, H(0.65), 36, H(0) - H(0.65), "#eeeeee", "none", 3) + re(310, H(B), 36, H(0) - H(B), sat ? NAO : S2, "none", 3) + li(302, H(0.41), 354, H(0.41), NAO, 2, "5 3") + tx(358, H(0.41) + 4, "satura", { c: NAO, s: 11 }) + tx(328, 186, `${nf(B, 2)} T`, { a: "middle", b: 1 }));
+      },
+      n: (I) => (I / 17 > 0.41 ? "Passou do que este núcleo aguenta: precisa de mais espiras ou de um núcleo maior." : "O campo sobe junto com o pico de corrente. Informe o maior pico possível, não o valor médio.") + " Exemplo: 100 µH, 34 espiras, núcleo de 50 mm²." },
+    pLiv: { t: "Pinos livres do carretel", c: opcoes(["1", "Fio inteiro"], ["2", "Cortado em 2"], ["3", "Cortado em 3"]),
+      d: (v) => {
+        const k = +v, ordem = [["1", "2"], ["1", "3", "2"], ["1", "3", "4", "2"]][k - 1], p = 320 / k; let s = "";
+        for (let i = 0; i < k; i++) { const a = 40 + i * p + 12, b = 40 + (i + 1) * p - 12, m = (b - a) / 6; s += li(a, 80, a + m, 80, P, 2.5) + bobinaH(a + m, b - m, 80, P, [9, 5, 3][k - 1]) + li(b - m, 80, b, 80, P, 2.5) + tx((a + b) / 2, 108, k === 1 ? "fio sem emenda" : `parte ${i + 1}`, { a: "middle", c: MUT }); }
+        ordem.forEach((n, i) => { const meio = i > 0 && i < k; s += pino(40 + i * p, 80, n, meio) + tx(40 + i * p, 46, meio ? "emenda" : i ? "fim" : "início", { a: "middle", c: MUT, s: 11 }); });
+        return svg(170, tx(200, 18, "Caminho da corrente", { a: "middle", c: MUT }) + s + tx(200, 148, k === 1 ? "Não precisa de pino livre" : "Pinos livres: " + (k === 2 ? "3" : "3,4"), { a: "middle", b: 1, s: 14 }));
+      },
+      n: (v) => (v === "1" ? "Sem corte, o fio sai do pino inicial e vai direto ao final." : "Cada emenda ocupa um pino vago: uma parte termina nele e a próxima começa no mesmo pino. Digite os pinos na ordem em que a corrente passa.") },
+    forma: { t: "Forma da corrente", c: opcoes(...Object.entries(FORMAS).map(([k, t]) => [k, t[0].toUpperCase() + t.slice(1)])),
+      d: (v) => svg(192, li(46, 100, 386, 100, FIO, 1) + li(46, 24, 46, 176, FIO, 1) + tx(46, 16, "Corrente", { c: MUT }) + tx(40, 104, "0", { a: "end", c: MUT }) + tx(386, 188, "tempo", { a: "end", c: MUT }) + onda(ondaForma[v], { y: 100, a: 76, per: 3 })),
+      n: (v) => usoForma[v] },
+  };
+})();
+const janDemo = document.createElement("dialog");
+janDemo.id = "demo"; janDemo.setAttribute("aria-labelledby", "demo-t");
+janDemo.innerHTML = `<div class="demo-cx"><div class="demo-cab"><h2 id="demo-t"></h2><button type="button" class="demo-x" aria-label="Fechar">×</button></div><div class="papel"></div><div class="demo-ctl"></div><p class="demo-n" aria-live="polite"></p><p class="demo-d"></p><p class="demo-r">Exemplo ilustrativo: mexer aqui não altera o seu projeto.</p></div>`;
+document.body.appendChild(janDemo);
+// valor inicial: o que está no campo da página, quando ele serve para o exemplo
+function valorDemo(c, campo) {
+  const bruto = campo ? (campo.type === "checkbox" ? (campo.checked ? "1" : "0") : campo.value) : "";
+  if (c.op) return c.op.some(([v]) => v === bruto) ? bruto : c.op[0][0];
+  const v = parseFloat(bruto);
+  return isFinite(v) && v >= c.min && v <= c.max ? v : c.ini;
+}
+function abreDemo(chave, texto, campo) {
+  const D = DEMOS[chave]; if (!D) return false;
+  const q = (s) => janDemo.querySelector(s), c = D.c, ctl = q(".demo-ctl");
+  let v = valorDemo(c, campo);
+  q("#demo-t").textContent = D.t; q(".demo-d").textContent = texto;
+  ctl.innerHTML = c.op
+    ? `<div class="demo-ops" role="group" aria-label="Opções do exemplo">${c.op.map(([k, t]) => `<button type="button" data-v="${esc(k)}">${esc(t)}</button>`).join("")}</div>`
+    : `<label class="demo-fx"><span>${esc(c.rot)}</span><input type="range" min="${c.min}" max="${c.max}" step="${c.passo}" value="${v}"><output></output></label>`;
+  if (!c.op) v = +ctl.querySelector("input").value; // a faixa arredonda para o passo dela
+  const pinta = () => {
+    q(".papel").innerHTML = D.d(v); q(".demo-n").textContent = D.n(v);
+    if (c.op) ctl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+    else ctl.querySelector("output").textContent = nf(v, c.dec) + (c.un ? " " + c.un : "");
+  };
+  if (c.op) ctl.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { v = b.dataset.v; pinta(); }));
+  else ctl.querySelector("input").addEventListener("input", (e) => { v = +e.target.value; pinta(); });
+  pinta();
+  if (!janDemo.open) janDemo.showModal();
+  janDemo.scrollTop = 0;
+  return true;
+}
+janDemo.addEventListener("click", (e) => { if (e.target === janDemo || e.target.closest(".demo-x")) janDemo.close(); });
+janDemo.addEventListener("close", () => escondeDica());
 
 preenche();
 desenhaFolha();
