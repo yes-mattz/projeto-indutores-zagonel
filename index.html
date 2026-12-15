@@ -67,6 +67,7 @@ input[type=text]:hover,input[type=number]:hover,input[type=date]:hover,select:ho
 @media(max-width:899px){input[type=text],input[type=number],input[type=date],select{font-size:16px}}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--verde);outline-offset:1px}
 .larga{grid-column:1/-1}
+.enr input:disabled{opacity:.5;cursor:not-allowed}
 .enr{grid-column:1/-1;border-top:1px dashed var(--rule);padding-top:10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px}
 /* rótulo em cima, caixa embaixo: rótulos de 2 linhas não desalinham as caixas da mesma linha */
 fieldset label:not(.lin):not(.peso)>input,fieldset label:not(.lin):not(.peso)>select{margin-top:auto}
@@ -321,9 +322,8 @@ svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--s
           <label class="lin"><input type="checkbox" id="tgt-LlkReq"> Exigir dispersão</label>
         </fieldset>
         <fieldset>
-          <legend>Temperaturas e harmônicos</legend>
-          <label>T do cobre (°C)<input type="number" id="op-T" step="1"></label>
-          <label>T do núcleo (°C)<input type="number" id="op-Tcore" step="1"></label>
+          <legend>Temperatura e harmônicos</legend>
+          <label>T ambiente (°C)<input type="number" id="op-Tamb" step="1"></label>
           <label>Harmônicos<input type="number" id="op-NH" step="1" min="1" max="40"></label>
         </fieldset>
         <fieldset>
@@ -339,6 +339,7 @@ svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--s
         </fieldset>
         <fieldset>
           <legend>Busca</legend>
+          <label class="larga">Modelo de cálculo<select id="opt-modelo"><option value="1d2d">1D com refino 2D (padrão)</option><option value="1d">Somente 1D (mais rápido)</option><option value="2d">Somente 2D (mais lento)</option></select></label>
           <label>Fios em paralelo máx.<input type="number" id="opt-npMax" step="1" min="1"></label>
           <label>Candidatos por enrol.<input type="number" id="opt-K" step="1" min="2"></label>
           <label>Tol. relação S (%)<input type="number" id="opt-tolS" step="0.5"></label>
@@ -385,7 +386,7 @@ svg text{font:13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--s
   <div class="sobre">
     <h2>De onde vêm os números</h2>
     <p>Motor: Otimizador de Magnéticos, Prof. Renan Duarte (GEDRE/UFSM), via API pública em <a href="https://duarterr.github.io/Inductor_Design/" target="_blank" rel="noopener">duarterr.github.io/Inductor_Design</a>. Roda no navegador; nada vai para servidor. Sem internet, não calcula.</p>
-    <p>Modelos: Dowell por harmônico (cobre), iGSE com curvas de datasheet (núcleo), entreferro com espraiamento, dispersão 1D, ΔT por convecção natural.</p>
+    <p>Modelos: Dowell por harmônico (cobre), iGSE com curvas de datasheet (núcleo), entreferro com espraiamento, dispersão 1D, ΔT por convecção natural. No refino 2D e no somente 2D, o cobre, o entreferro e a dispersão vêm do modelo de campo em camadas (tese de Ewald) e o ΔT, da rede térmica. A temperatura do cobre e do núcleo sai do cálculo, a partir da T ambiente.</p>
     <p>Modelo em validação: perdas e ΔT servem para comparar projetos, não para prever a bancada.</p>
   </div>
 </div></section>
@@ -411,11 +412,11 @@ const FORMAS = { tri: "triangular", serra: "dente de serra", quad: "pulso retang
 // exemplo próprio (não é produto real): indutor de buck CCM
 const EXEMPLO = {
   info: { nome: "Exemplo: buck 100 kHz, 330 µH, 1,5 A", codigo: "", rev: "A", cliente: "", projetista: "" },
-  op: { f: 100, L: 330, T: 100, Tcore: 90, NH: 15, fluxo: "corrente", V: 400, formaV: "quad2" },
+  op: { f: 100, L: 330, Tamb: 40, NH: 15, fluxo: "corrente", V: 400, formaV: "quad2" },
   wind: [{ name: "L", N: 1, ipk: 2, irms: 1.53, forma: "tri", allow: { E: 1 }, pIni: "1", pFim: "2" }],
   tgt: { Bmax: 0.28, J: 6, dT: 50, Llk: 1, LlkReq: false, gapMax: 2.5 },
   cons: { margin: 0, ntape: 1, ttape: 0.05, nout: 1, til: 0, kpack: 0.95, bulge: 1, fill: "even", tfoil: 0.05, tiw: 0.2, mode: "porcao" },
-  opt: { tolS: 2, tolA: 8, npMax: 6, K: 10, ligExt: true },
+  opt: { tolS: 2, tolA: 8, npMax: 6, K: 10, ligExt: true, modelo: "1d2d" },
   weights: { P: 1, L: 0.3, M: 0.2, V: 0.4, A: 0.3 },
   folha: {},
 };
@@ -600,12 +601,21 @@ $("#e-importar").onchange = async (e) => { const f = e.target.files[0]; if (!f) 
 
 // ---------- entradas ----------
 const CAMPOS = [["i-codigo", "info", "codigo"], ["i-rev", "info", "rev"], ["i-nome", "info", "nome"], ["i-cliente", "info", "cliente"], ["i-projetista", "info", "projetista"],
-  ["op-f", "op", "f", 1], ["op-L", "op", "L", 1], ["op-fluxo", "op", "fluxo"], ["op-V", "op", "V", 1], ["op-formaV", "op", "formaV"], ["op-T", "op", "T", 1], ["op-Tcore", "op", "Tcore", 1], ["op-NH", "op", "NH", 1],
+  ["op-f", "op", "f", 1], ["op-L", "op", "L", 1], ["op-fluxo", "op", "fluxo"], ["op-V", "op", "V", 1], ["op-formaV", "op", "formaV"], ["op-Tamb", "op", "Tamb", 3], ["op-NH", "op", "NH", 1],
   ["tgt-Bmax", "tgt", "Bmax", 1], ["tgt-J", "tgt", "J", 1], ["tgt-dT", "tgt", "dT", 1], ["tgt-gapMax", "tgt", "gapMax", 1], ["tgt-Llk", "tgt", "Llk", 1], ["tgt-LlkReq", "tgt", "LlkReq", 2],
   ["cons-margin", "cons", "margin", 1], ["cons-ntape", "cons", "ntape", 1], ["cons-ttape", "cons", "ttape", 1], ["cons-nout", "cons", "nout", 1], ["cons-til", "cons", "til", 1], ["cons-kpack", "cons", "kpack", 1], ["cons-fill", "cons", "fill"], ["cons-mode", "cons", "mode"],
-  ["opt-npMax", "opt", "npMax", 1], ["opt-K", "opt", "K", 1], ["opt-tolS", "opt", "tolS", 1], ["opt-tolA", "opt", "tolA", 1], ["opt-ligExt", "opt", "ligExt", 2],
+  ["opt-npMax", "opt", "npMax", 1], ["opt-K", "opt", "K", 1], ["opt-tolS", "opt", "tolS", 1], ["opt-tolA", "opt", "tolA", 1], ["opt-ligExt", "opt", "ligExt", 2], ["opt-modelo", "opt", "modelo"],
   ["w-P", "weights", "P", 1], ["w-L", "weights", "L", 1], ["w-M", "weights", "M", 1], ["w-V", "weights", "V", 1], ["w-A", "weights", "A", 1]];
+// projeto de antes do motor 1.0.28: trazia T do cobre e do núcleo, que o motor não usa mais, e não a T ambiente.
+// O T antigo não vira ambiente (era a temperatura do cobre): entra o padrão. Devolve true se faltava a T ambiente.
+function migraProjeto(o) {
+  o.op = { ...(o.op || {}) }; delete o.op.T; delete o.op.Tcore;
+  const falta = o.op.Tamb === undefined || o.op.Tamb === null || o.op.Tamb === "" || !isFinite(o.op.Tamb);
+  if (falta) o.op.Tamb = EXEMPLO.op.Tamb;
+  return falta;
+}
 function preenche() {
+  migraProjeto(S);
   for (const k in EXEMPLO) S[k] = Array.isArray(EXEMPLO[k]) ? S[k] || structuredClone(EXEMPLO[k]) : { ...EXEMPLO[k], ...(S[k] || {}) };
   CAMPOS.forEach(([id, g, k, t]) => { const el = $("#" + id); if (t === 2) el.checked = !!S[g][k]; else el.value = S[g][k] ?? ""; });
   desenhaEnrs(); mostraTensao(); mostraPesos(); aplicaDicas();
@@ -625,7 +635,7 @@ function desenhaEnrs() {
     const tipo = (t, nome) => `<label class="lin"><input type="checkbox" data-a="${t}" ${w.allow[t] ? "checked" : ""}> ${nome}</label>`;
     d.innerHTML = `<div class="cab"><b>${pt(i)}${i === 0 ? "Enrolamento 1 (referência)" : "Enrolamento " + (i + 1)}</b>${i ? `<button type="button" class="bt min" data-rm>Remover</button>` : ""}</div>
       <label>Nome<input type="text" id="w${i}-name" data-k="name" value="${esc(w.name)}"></label>
-      ${S.wind.length > 1 ? `<label>Espiras (relação)<input type="number" id="w${i}-N" data-k="N" step="any" value="${esc(w.N)}"></label>` : ""}
+      <label>Espiras (relação)<input type="number" id="w${i}-N" data-k="N" step="any" value="${esc(w.N)}" ${S.wind.length > 1 ? "" : "disabled"}></label>
       <label>Ipk (A)<input type="number" id="w${i}-ipk" data-k="ipk" step="any" value="${esc(w.ipk)}"></label>
       <label>Irms (A)<input type="number" id="w${i}-irms" data-k="irms" step="any" value="${esc(w.irms)}"></label>
       <label class="dupla">Forma da corrente<select id="w${i}-forma" data-k="forma">${Object.entries(FORMAS).map(([v, t]) => `<option value="${v}" ${w.forma === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>
@@ -640,7 +650,7 @@ function desenhaEnrs() {
 $("#form").addEventListener("input", (e) => {
   const t = e.target, enr = t.closest(".enr");
   if (enr) { const w = S.wind[+enr.dataset.i]; if (t.dataset.a) w.allow[t.dataset.a] = t.checked ? 1 : 0; else if (t.dataset.k) w[t.dataset.k] = t.type === "number" ? +t.value : t.value; }
-  else { const c = CAMPOS.find((x) => x[0] === t.id); if (c) S[c[1]][c[2]] = c[3] === 2 ? t.checked : c[3] ? +t.value : t.value; if (t.id === "op-fluxo") mostraTensao(); if (t.id.startsWith("w-")) mostraPesos(); }
+  else { const c = CAMPOS.find((x) => x[0] === t.id); if (c) S[c[1]][c[2]] = c[3] === 2 ? t.checked : c[3] === 3 && t.value === "" ? "" : c[3] ? +t.value : t.value; if (t.id === "op-fluxo") mostraTensao(); if (t.id.startsWith("w-")) mostraPesos(); }
   grava(K_PROJ, S);
   if (R && enr && /^p(Ini|Fim|Liv)$/.test(t.dataset.k || "")) { desenhaRes(); desenhaFolha(); return; } // pinos não mudam o cálculo: só redesenha
   if (R) $("#st").textContent = "Entradas mudaram: recalcule.";
@@ -681,6 +691,7 @@ function confere() {
   if (!usados("awg").length && S.wind.some((w) => w.allow.E && !w.allow.L && !w.allow.F && !w.allow.T)) return "Nenhum AWG marcado no estoque.";
   for (const w of S.wind) { if (!(w.ipk > 0) || !(w.irms > 0)) return `${w.name}: informe Ipk e Irms maiores que zero.`; if (w.irms > w.ipk) return `${w.name}: Irms não pode passar de Ipk.`; if (!/^[^\s/,*‖·]+$/.test(w.name)) return "Nome de enrolamento sem espaço, barra, vírgula, * ou ‖."; }
   if (!(S.op.f > 0)) return "Informe a frequência.";
+  if (S.op.Tamb === "" || !isFinite(S.op.Tamb)) return "Informe a T ambiente.";
   if (S.op.fluxo === "corrente" && !(S.op.L > 0)) return "Com fluxo por corrente, L precisa ser maior que zero.";
   return "";
 }
@@ -697,7 +708,7 @@ async function calcula() {
     const r = await pede("otimizar", { entradas: entradas(), opcoes: { max: 40 } });
     if (!r.ok) { $("#st").textContent = "Motor: " + r.erro; R = null; desenhaRes(); return; }
     R = r; sel = 0;
-    $("#st").textContent = r.proximos ? `Nenhum projeto viável; ${r.projetos.length} quase viáveis (só ΔT ou dispersão fora).` : `${r.viaveis} projetos viáveis, ${nf(r.tempo_s, 1)} s.`;
+    $("#st").textContent = r.proximos ? `Nenhum projeto viável; ${r.projetos.length} quase viáveis (só ΔT ou dispersão fora).` : `${r.viaveis} projetos viáveis, ${nf(r.tempo_s, 1)} s${r.modelo2d ? `; ${r.modelo2d.reavaliados} recalculados em 2D` : ""}.`;
     desenhaRes(); desenhaFolha();
     if (AUTOTESTE) autoteste();
   } catch (x) { $("#st").textContent = "Cálculo interrompido."; }
@@ -711,6 +722,11 @@ function codFio(f) { return f.tipo === "round" ? cod("awg", String(f.awg)) : f.t
 function nomeFio(f) { const p = f.npar > 1 ? f.npar + " × " : ""; return f.tipo === "round" ? `${p}AWG ${f.awg}` : f.tipo === "foil" ? `folha ${nf(f.t_mm, 2)} mm` : `${p}${f.nome}`; }
 const resumoFios = (m) => m.fios.map(nomeFio).join(" / ");
 
+// temperaturas do projeto, tiradas do próprio resultado (não do formulário, que pode ter mudado depois do cálculo)
+const tAmb = (p) => p.T_operacao_C - p.dT_C;
+// o motor calcula a Rdc na temperatura do equilíbrio 1D, mesmo quando o resto do resultado é 2D
+const tRdc = (p) => tAmb(p) + (p.valores_1d ? p.valores_1d.dT_C : p.dT_C);
+
 function desenhaRes() {
   const box = $("#res");
   if (!R || !R.projetos.length) { box.innerHTML = `<div class="vazio">${R ? "Nenhum projeto viável. Veja os descartes e afrouxe um limite ou amplie o estoque." + descartes() : "Calcule para ver os projetos."}</div>`; return; }
@@ -722,8 +738,8 @@ function desenhaRes() {
       <p class="sub">${sel === 0 ? (R.proximos ? "Mais próximo de viável" : "Melhor nota") : "Projeto " + (sel + 1)} entre ${R.proximos ? P.length + " quase viáveis" : R.viaveis + " viáveis"} · nota ${nf(p.nota, 3)}</p>
     </div>
     <section class="bloco">
-      <div class="tab-rol" tabindex="0" role="region" aria-label="Lista de projetos com rolagem"><table class="tab-p"><thead><tr><th class="num">#</th><th>Núcleo</th><th>Material</th><th class="num">N</th><th>Fio</th><th>Arranjo</th><th class="num">Pcu (W)</th><th class="num">Pnúcleo (W)</th><th class="num">Total (W)</th><th class="num">ΔT (°C)</th><th class="num">Bpk (mT)</th><th class="num">Gap (mm)</th><th class="num">Nota</th></tr></thead><tbody>
-      ${vis.map((q, i) => { const g = q.magnetico; return `<tr data-i="${i}" tabindex="0" aria-selected="${i === sel}"><td class="num">${i + 1}</td><td>${esc(g.nucleo)}</td><td>${esc(g.material)}</td><td class="num">${esc(g.N.join(":"))}</td><td>${esc(resumoFios(g))}</td><td class="mono">${arranjoCor(q)}</td><td class="num">${nw(q.Pcu_W)}</td><td class="num">${nw(q.Pnucleo_W)}</td><td class="num"><b>${nw(q.Ptot_W)}</b></td><td class="num ${q.dT_C > S.tgt.dT ? "q" : ""}">${nf(q.dT_C, 0)}</td><td class="num">${nf((q.Bpk_T || 0) * 1000, 0)}</td><td class="num">${q.entreferro_mm == null ? "—" : nf(q.entreferro_mm, 2)}</td><td class="num">${nf(q.nota, 3)}</td></tr>`; }).join("")}
+      <div class="tab-rol" tabindex="0" role="region" aria-label="Lista de projetos com rolagem"><table class="tab-p"><thead><tr><th class="num">#</th><th>Núcleo</th><th>Material</th><th class="num">N</th><th>Fio</th><th>Arranjo</th><th class="num">Pcu (W)</th><th class="num">Pnúcleo (W)</th><th class="num">Total (W)</th><th class="num">ΔT (°C)</th><th class="num">Bpk (mT)</th><th class="num">Gap (mm)</th><th>Modelo</th><th class="num">Nota</th></tr></thead><tbody>
+      ${vis.map((q, i) => { const g = q.magnetico; return `<tr data-i="${i}" tabindex="0" aria-selected="${i === sel}"><td class="num">${i + 1}</td><td>${esc(g.nucleo)}</td><td>${esc(g.material)}</td><td class="num">${esc(g.N.join(":"))}</td><td>${esc(resumoFios(g))}</td><td class="mono">${arranjoCor(q)}</td><td class="num">${nw(q.Pcu_W)}</td><td class="num">${nw(q.Pnucleo_W)}</td><td class="num"><b>${nw(q.Ptot_W)}</b></td><td class="num ${q.dT_C > S.tgt.dT ? "q" : ""}">${nf(q.dT_C, 0)}</td><td class="num">${nf((q.Bpk_T || 0) * 1000, 0)}</td><td class="num">${q.entreferro_mm == null ? "—" : nf(q.entreferro_mm, 2)}</td><td>${esc(q.modelo || "—")}</td><td class="num">${nf(q.nota, 3)}</td></tr>`; }).join("")}
       </tbody></table></div>
     </section>
     ${relatorioHTML(p)}
@@ -782,12 +798,14 @@ function relatorioHTML(p) {
         ["Perda no núcleo", `${nw(p.Pnucleo_W)} W`],
         ["Perda total", `${nw(p.Ptot_W)} W`, true],
         ["Elevação de temperatura", `${nf(p.dT_C, 0)} °C${nota("estimada")}`],
+        ["Temperatura de operação", `${nf(p.T_operacao_C, 0)} °C${nota(`ambiente ${nf(tAmb(p), 0)} °C`)}`],
+        ["Modelo de cálculo", `${esc(p.modelo || "—")}${p.valores_1d ? nota(`no 1D: ${nw(p.valores_1d.Ptot_W)} W, ΔT ${nf(p.valores_1d.dT_C, 0)} °C`) : ""}`],
         p.enrolamentos.length > 1 ? ["Dispersão", p.Llk_uH === null ? "—" : `${nf(p.Llk_uH, 2)} µH (${nf(p.Llk_pct, 2)} % de L)`] : null,
         ["Ocupação da janela", `${nf((p.ocupacao || 0) * 100, 0)} %`],
         ["Carretel útil (b × h)", `${nf(core.b_mm, 1)} × ${nf(core.h_mm, 2)} mm${nota("margem " + nf(C.margin, 1) + " mm")}`],
         p.placa_mm ? ["Ocupação X × Y × Z", `${nf(p.placa_mm.x, 1)} × ${nf(p.placa_mm.y, 1)} × ${nf(p.placa_mm.z, 1)} mm${p.placa_mm.estimado ? nota("estimada") : ""}`] : null,
         ["Volume montado", `${nf(p.volume_cm3, 1)} cm³`],
-        ["Frequência", `${nf(op.f, 1)} kHz${nota(`cobre ${nf(op.T, 0)} °C, núcleo ${nf(op.Tcore, 0)} °C`)}`],
+        ["Frequência", `${nf(op.f, 1)} kHz`],
         ["Nota", nf(p.nota, 3)],
         ["Posição na nota", `${sel + 1}º de ${R.projetos.length}`],
         ...p.enrolamentos.map((w, i) => [`${pt(i)}Enrolamento ${esc(w.nome)}`, `${nw(w.Pcu_W)} W · Fr ${nf(w.Fr, 2)} · J ${nf(w.J_A_mm2, 1)} A/mm²`]),
@@ -795,7 +813,7 @@ function relatorioHTML(p) {
       <section class="jan"><h3>Corte da janela <span class="sub">— meia seção ampliada; à esquerda, o núcleo inteiro</span></h3><div class="papel corte">${corteSVG(p)}</div>${legendaCorte(p)}</section>
       <section class="jan"><h3>Esquema elétrico <span class="sub">— pinos preenchidos em cada enrolamento</span></h3><div class="papel">${esquemaSVG(p, { cor: true })}</div></section>
       <section class="jan larga"><h3>Enrolamentos <span class="sub">— por enrolamento, todas as partes somadas</span></h3>
-        <div class="scroll"><table class="stack"><thead><tr><th>Enrol.</th><th class="num">N</th><th>Fio</th><th class="num">Irms (A)</th><th class="num">J (A/mm²)</th><th class="num">Rdc (mΩ)</th><th class="num">Fr</th><th class="num">Camadas</th><th class="num">Fio (m)</th><th class="num">Pcu (W)</th></tr></thead><tbody>
+        <div class="scroll"><table class="stack"><thead><tr><th>Enrol.</th><th class="num">N</th><th>Fio</th><th class="num">Irms (A)</th><th class="num">J (A/mm²)</th><th class="num">Rdc a ${nf(tRdc(p), 0)} °C (mΩ)</th><th class="num">Fr</th><th class="num">Camadas</th><th class="num">Fio (m)</th><th class="num">Pcu (W)</th></tr></thead><tbody>
         ${p.enrolamentos.map((w, i) => `<tr><td data-l="Enrol.">${pt(i)}${esc(w.nome)}</td><td class="num" data-l="N">${esc(w.N)}</td><td data-l="Fio">${esc(fioEnr(i))}</td><td class="num" data-l="Irms (A)">${nf(w.Irms_A, 2)}</td><td class="num" data-l="J (A/mm²)">${nf(w.J_A_mm2, 1)}</td><td class="num" data-l="Rdc (mΩ)">${nf(w.Rdc_mohm, 0)}</td><td class="num" data-l="Fr">${nf(w.Fr, 2)}</td><td class="num" data-l="Camadas">${esc(w.camadas ?? "—")}</td><td class="num" data-l="Fio (m)">${nf(w.comprimento_m, 2)}</td><td class="num" data-l="Pcu (W)">${nw(w.Pcu_W)}</td></tr>`).join("")}
         </tbody></table></div></section>
       <section class="jan"><h3>Sequência de bobinagem <span class="sub">— do carretel para fora</span></h3><ol class="seq">${seq}${C.nout > 0 ? `<li class="fita">acabamento: ${C.nout}× fita ${nf(C.ttape, 2)} mm</li>` : ""}</ol>${notasSeq ? `<ul class="seq-notas">${notasSeq}</ul>` : ""}</section>
@@ -1259,9 +1277,9 @@ function desenhaPaginas() {
       ${F.hipot.map((h, k) => `<tr><td class="c">${k + 1}</td><td class="c">HI-POT</td><td>${valor(`h${k}-0`, h[0], false)}</td><td>${valor(`h${k}-1`, h[1], false)}</td><td></td></tr>`).join("")}
     </tbody></table>
     <table class="ft"><tbody>
-      <tr><td colspan="4"><b>CALCULATED VALUES / VALORES CALCULADOS (reference, model under validation / referência, modelo em validação):</b></td></tr>
-      ${p.enrolamentos.map((w) => `<tr><th>DC resistance / Resistência CC ${esc(w.nome)} @ ${nf(S.op.T, 0)} °C</th><td class="c">${nw(w.Rdc_mohm)} mΩ</td><th>Copper loss / Perda no cobre ${esc(w.nome)}</th><td class="c">${nw(w.Pcu_W)} W</td></tr>`).join("")}
-      <tr><th>Core loss / Perda no núcleo</th><td class="c">${nw(p.Pnucleo_W)} W</td><th>Temperature rise / Elevação de temperatura</th><td class="c">${nf(p.dT_C, 0)} °C</td></tr></tbody></table>
+      <tr><td colspan="4"><b>CALCULATED VALUES / VALORES CALCULADOS (${esc(p.modelo || "")} model, under validation / modelo ${esc(p.modelo || "")}, em validação):</b></td></tr>
+      ${p.enrolamentos.map((w) => `<tr><th>DC resistance / Resistência CC ${esc(w.nome)} @ ${nf(tRdc(p), 0)} °C</th><td class="c">${nw(w.Rdc_mohm)} mΩ</td><th>Copper loss / Perda no cobre ${esc(w.nome)}</th><td class="c">${nw(w.Pcu_W)} W</td></tr>`).join("")}
+      <tr><th>Core loss / Perda no núcleo</th><td class="c">${nw(p.Pnucleo_W)} W</td><th>Temperature rise / Elevação de temperatura (ambient / ambiente ${nf(tAmb(p), 0)} °C)</th><td class="c">${nf(p.dT_C, 0)} °C</td></tr></tbody></table>
     <table class="ft"><tbody><tr><td class="c"><b>APPROVAL SIGNATURE / ASSINATURAS DE APROVAÇÃO:</b></td></tr>
       <tr><td class="ass"><span></span><b>Ass.: (Prepared by / Preparado por)</b><span></span><b>Ass.: (Approved by / Aprovado por)</b></td></tr></tbody></table>
   </div></article>`;
@@ -1324,14 +1342,14 @@ const nomeArq = () => (S.info.codigo || S.info.nome || "magnetico").replace(/[^\
 $("#b-salvar").onclick = () => { const o = { ...entradas(), folha: S.folha }; if (R && R.projetos[sel]) o.magnetico = R.projetos[sel].magnetico; baixa(nomeArq() + ".json", JSON.stringify(o, null, 1)); };
 $("#b-abrir").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return;
-  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.wind)) throw 0; S = { ...structuredClone(EXEMPLO), ...o }; delete S.magnetico; delete S.coreSel; delete S.matSel; grava(K_PROJ, S); preenche(); $("#st").textContent = "Projeto aberto. Calcule."; }
+  try { const o = JSON.parse(await f.text()); if (!Array.isArray(o.wind)) throw 0; S = { ...structuredClone(EXEMPLO), ...o }; delete S.magnetico; delete S.coreSel; delete S.matSel; S.op = { ...(o.op || {}) }; const semTamb = migraProjeto(S); grava(K_PROJ, S); preenche(); $("#st").textContent = semTamb ? `Arquivo sem T ambiente: usei ${nf(S.op.Tamb, 0)} °C. Confira e calcule.` : "Projeto aberto. Calcule."; }
   catch (x) { $("#st").textContent = "Arquivo de projeto inválido."; }
   e.target.value = "";
 };
 function csv() {
   const c = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const cab = ["ordem", "nota", "nucleo", "cod_nucleo", "material", "espiras", "arranjo", "fios", "entreferro_mm", "Bpk_mT", "Pcu_W", "Pnucleo_W", "Ptot_W", "dT_C", "ocupacao_pct", "volume_cm3", "viavel"];
-  const ln = R.projetos.map((p, i) => [i + 1, p.nota, p.magnetico.nucleo, cod("nucleos", p.magnetico.nucleo), p.magnetico.material, p.magnetico.N.join(":"), p.magnetico.arranjo, resumoFios(p.magnetico), p.entreferro_mm, p.Bpk_T * 1000, p.Pcu_W, p.Pnucleo_W, p.Ptot_W, p.dT_C, (p.ocupacao || 0) * 100, p.volume_cm3, p.viavel ? "sim" : "nao"].map(c).join(","));
+  const cab = ["ordem", "nota", "nucleo", "cod_nucleo", "material", "espiras", "arranjo", "fios", "entreferro_mm", "Bpk_mT", "Pcu_W", "Pnucleo_W", "Ptot_W", "dT_C", "T_operacao_C", "modelo", "ocupacao_pct", "volume_cm3", "viavel"];
+  const ln = R.projetos.map((p, i) => [i + 1, p.nota, p.magnetico.nucleo, cod("nucleos", p.magnetico.nucleo), p.magnetico.material, p.magnetico.N.join(":"), p.magnetico.arranjo, resumoFios(p.magnetico), p.entreferro_mm, p.Bpk_T * 1000, p.Pcu_W, p.Pnucleo_W, p.Ptot_W, p.dT_C, p.T_operacao_C, p.modelo, (p.ocupacao || 0) * 100, p.volume_cm3, p.viavel ? "sim" : "nao"].map(c).join(","));
   baixa(nomeArq() + "-projetos.csv", [cab.join(","), ...ln].join("\n"), "text/csv");
 }
 
@@ -1349,12 +1367,16 @@ async function autoteste() {
   const p = R.projetos[0];
   log(`otimizar: ${R.viaveis} viáveis de ${R.combinacoes}; 1º ${p.magnetico.nucleo} ${p.magnetico.material} N=${p.magnetico.N} ${resumoFios(p.magnetico)} Ptot=${p.Ptot_W} W dT=${p.dT_C} °C`);
   const a = await pede("avaliar", { entradas: entradas(), magnetico: p.magnetico });
-  const igual = a.ok && Math.abs(a.projeto.Ptot_W - p.Ptot_W) < 1e-6 * Math.max(1, p.Ptot_W);
-  log(`conferência avaliar = otimizar no 1º projeto: ${igual ? "ok" : "FALHOU"} (${a.ok ? a.projeto.Ptot_W : a.erro})`);
+  // o motor itera a temperatura até mudar menos de 0,5 °C, e busca e avaliação partem de pontos diferentes: tolerância de 0,5 %
+  const desvio = a.ok ? Math.abs(a.projeto.Ptot_W / p.Ptot_W - 1) : NaN, igual = desvio < 0.005;
+  log(`conferência avaliar = otimizar no 1º projeto: ${igual ? "ok" : "FALHOU"} (${a.ok ? `${a.projeto.Ptot_W} W, desvio ${nf(desvio * 100, 3)} %` : a.erro})`);
   const foraEstoque = R.projetos.filter((q) => !E.nucleos[q.magnetico.nucleo].ok || !E.materiais[q.magnetico.material].ok).length;
   log(`conferência todos os projetos dentro do estoque: ${foraEstoque ? "FALHOU (" + foraEstoque + ")" : "ok"}`);
   const bOk = R.projetos.every((q) => q.Bpk_T <= S.tgt.Bmax * 1.001);
   log(`conferência Bpk <= Bmax em todos: ${bOk ? "ok" : "FALHOU"}`);
+  log(`conferência T ambiente usada pelo motor = a da página: ${R.projetos.every((q) => Math.abs(tAmb(q) - S.op.Tamb) < 0.01) ? "ok" : "FALHOU"} (${nf(tAmb(p), 1)} °C)`);
+  const esp = S.opt.modelo === "1d" ? "1D" : "2D";
+  log(`conferência modelo do 1º projeto (${S.opt.modelo}): ${p.modelo === esp ? "ok" : "FALHOU"} (${p.modelo})`);
   desenhaFolha();
   const pgs = document.querySelectorAll("#folha .pg").length, linhasEnr = document.querySelectorAll("#folha .ft tbody tr td b").length;
   log(`conferência datasheet N4-217 com 3 folhas ou mais: ${pgs >= 3 ? "ok" : "FALHOU (" + pgs + ")"} (${pgs})`);
@@ -1371,6 +1393,8 @@ const DICAS = {
   "tgt-dT": "Quanto o magnético pode esquentar acima do ambiente. Projeto que passar disso é descartado.",
   "tgt-Llk": "Indutância de dispersão desejada, em % de L: a parte do campo que não acopla entre enrolamentos. Só vale com 2 ou mais enrolamentos.",
   "tgt-LlkReq": "Marcado: projeto acima do alvo é descartado. Desmarcado: só perde nota.",
+  "op-Tamb": "Temperatura do ar em volta do magnético, dentro da caixa do driver. O motor calcula a do cobre e a do núcleo a partir dela.",
+  "opt-modelo": "1D: conta simplificada e rápida. 2D: inclui o aquecimento do fio perto do entreferro. Com refino: busca em 1D e recalcula os melhores em 2D.",
   "op-NH": "Quantos harmônicos da corrente entram na perda no cobre. Corrente com bordas retas (quadrada, serra) pede mais.",
   "cons-margin": "Fita nas bordas do carretel para afastar o fio da borda (isolação). Ocupa espaço da janela.",
   "cons-kpack": "Quanto da largura da camada o fio ocupa de fato. 0,90 a 0,95 é o normal na bobinagem.",
